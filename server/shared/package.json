@@ -1,8 +1,8 @@
 {
-  "name": "redis",
+  "name": "shared",
   "version": "1.0.0",
   "description": "",
-  "main": "redis.js",
+  "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -11,6 +11,6 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "ioredis": "^6.0.0"
+    "ioredis": "^6.1.0"
   }
 }

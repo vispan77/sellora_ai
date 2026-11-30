@@ -3,12 +3,16 @@ import { Request, Response } from "express";
 import { getAuth } from "firebase-admin/auth"
 import app from "../config/firebase.js";
 import User, { IUser } from "../models/User.js";
-import redis from "../../../../shared/redis/redis.js"
-import { successResponse, errorResponse } from "../utils/helperFunction.js"
+import redis from "../../../../shared/src/redis/redis.js"
+import { successResponse, errorResponse } from "../../../../shared/src/utils/helperFunction.js"
 
 const login = async (req: Request, res: Response) => {
     try {
         const { token } = req.body;
+
+        if(!token){
+            return errorResponse(res, 400, false, "Firebase ID token is required");
+        }
 
         const decoded = await getAuth(app).verifyIdToken(token);
 
@@ -37,7 +41,7 @@ const login = async (req: Request, res: Response) => {
         }), "EX", 7 * 24 * 60 * 60) // 7 days expiry
 
         //set this session id in the cookie
-        res.cookie("sessionId", sessionId, {
+        res.cookie("session", sessionId, {
             httpOnly: true,
             secure: false,
             sameSite: "strict",
@@ -61,7 +65,7 @@ const logout = async (req: Request, res: Response) => {
 
         //delete the session id from the redis
         if (sessionId) {
-            await redis.del(`session: ${sessionId}`)
+            await redis.del(`session:${sessionId}`)
         }
 
         //remove the session id from the cookie also
