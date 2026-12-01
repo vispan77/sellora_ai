@@ -1,7 +1,11 @@
 import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
+import useGetCurrentUser from './hooks/useGetCurrentUser';
 
 function App() {
+  //get the current user from the redis
+  useGetCurrentUser();
+  
   return (
     <div>
       <Routes>
