@@ -1,15 +1,76 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import useGetCurrentUser from './hooks/useGetCurrentUser';
+import { useSelector } from 'react-redux';
+import type { RootState } from './redux/store/store';
+import Admin from './pages/Admin';
+import Partner from './pages/Partner';
+
+
+interface ISocialLinks {
+  instagram?: string;
+  youtube?: string;
+  twitter?: string;
+  facebook?: string;
+  linkedin?: string;
+  github?: string;
+}
+
+interface IPartnerProfile {
+  slug?: string;
+  bio?: string;
+  website?: string;
+  socialLinks?: ISocialLinks;
+}
+
+interface IPaymentDetails {
+  method: "upi" | "bank";
+  upiId?: string;
+  accountHolderName: string
+  accountNumber?: string;
+  ifscCode?: string;
+}
+
+export interface IUser {
+  _id: string;
+  firebaseUid: string,
+  name: string,
+  email: string,
+  role: "partner" | "admin",
+  partnerProfile: IPartnerProfile,
+  paymentDetails: IPaymentDetails,
+  totalSales: number,
+  totalRevenue: number,
+  isActice: boolean,
+  createdAt: Date,
+  updatedAt: Date
+
+}
 
 function App() {
   //get the current user from the redis
   useGetCurrentUser();
-  
+
+  const { user, loading } = useSelector((state: RootState) => state.user);
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent">
+
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={user?.role === "admin" ? (<Navigate to="/admin" replace />) : (<Home />)} />
+        <Route path="/admin" element={user?.role === "admin" ? (<Admin />) : (<Navigate to="/" replace />)} />
+        <Route path="/partner" element={user?.role === "partner" ? (<Partner />) :
+          user?.role === "admin" ? (<Navigate to="/admin" replace />) :
+            (<Navigate to="/" replace />)} />
       </Routes>
     </div>
   )
