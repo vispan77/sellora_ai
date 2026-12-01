@@ -21,8 +21,7 @@ function Home() {
             const response = await api.post("/auth/login", {
                 token
             })
-            console.log(response)
-            console.log(result?.user);
+            setOpenModal(false);
         } catch (error) {
             console.log(error);
         }
