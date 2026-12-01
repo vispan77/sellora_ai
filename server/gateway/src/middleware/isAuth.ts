@@ -27,7 +27,7 @@ const isAuth = async (req: Request, res: Response, next: NextFunction) => {
             return errorResponse(res, 401, false, "SessionId is Missing")
         }
 
-        const session = await redis.get(`session: ${sessionId}`);
+        const session = await redis.get(`session:${sessionId}`);
 
         if (!session) {
             return errorResponse(res, 401, false, "Session not found or expired")
