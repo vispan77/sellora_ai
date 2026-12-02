@@ -1,18 +1,25 @@
 import React, { useState } from 'react';
 import logo from "../assets/logo.png";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FcGoogle } from 'react-icons/fc';
 import { signInWithPopup } from 'firebase/auth';
 import { auth, provider } from '@/utils/firebase';
 import api from '@/utils/api';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch, RootState } from '@/redux/store/store';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { logoutUser, setUserData } from '@/redux/slice/userSlice';
 
 
 function Home() {
 
+    const dispatch = useDispatch<AppDispatch>();
+
     const [openMenu, setOpenMenu] = useState<Boolean>(false);
     const [openModal, setOpenModal] = useState<Boolean>(false);
+    const { user } = useSelector((state: RootState) => state.user);
 
     const googleAuth = async () => {
         try {
@@ -20,10 +27,24 @@ function Home() {
             const token = await result?.user?.getIdToken();
             const response = await api.post("/auth/login", {
                 token
-            })
+            });
+            const user = response?.data?.data;
+            dispatch(setUserData(user));
             setOpenModal(false);
         } catch (error) {
             console.log(error);
+        }
+    }
+
+    const handleLogout = async () => {
+        try {
+            const response = await api.get("/auth/logout");
+
+            if (response?.data?.data?.success) {
+                dispatch(logoutUser());
+            }
+        } catch (error) {
+            console.log("logout error", error)
         }
     }
 
@@ -43,10 +64,41 @@ function Home() {
                     </div>
 
                     <div className='hidden md:flex items-center gap-3'>
-                        <Button onClick={() => setOpenModal(true)}
-                            className='bg-indigo-600 hover:bg-indigo-700 cursor-pointer'>
-                            Sign In
-                        </Button>
+                        {
+                            user ? (
+                                <div className='flex items-center gap-3'>
+                                    <div className='flex items-center gap-3'>
+                                        <Avatar>
+                                            <AvatarFallback className='bg-indigo-100 
+                                                text-xm font-medium text-indigo-600'
+                                            >
+                                                {
+                                                    user?.name.split(" ").map((part) => part[0]).join("").
+                                                        toUpperCase()
+                                                }
+                                            </AvatarFallback>
+
+                                            <span className='text-sm font-medium text-slate-700'>
+                                                {
+                                                    user?.name
+                                                }
+                                            </span>
+                                        </Avatar>
+                                    </div>
+                                    <Button onClick={handleLogout} 
+                                        variant='outline' className='gap-1.5'
+                                    >
+                                        <LogOut className='w-4 h-4' />
+                                        Logout
+                                    </Button>
+                                </div>
+                            ) : (
+                                <Button onClick={() => setOpenModal(true)}
+                                    className='bg-indigo-600 hover:bg-indigo-700 cursor-pointer'>
+                                    Sign In
+                                </Button>
+                            )
+                        }
                     </div>
 
                     <button className='md:hidden w-6 h-6' onClick={() => setOpenMenu(!openMenu)}>
@@ -61,11 +113,42 @@ function Home() {
                     openMenu && (
                         <div className='md:hidden'>
                             <div className='flex flex-col gap-4 border-t border-slate-100 px-4  py-4 sm:px-6 md:hidden'>
-                                <Button
-                                    onClick={() => setOpenModal(!openModal)}
-                                    className='w-full bg-indigo-600 hover:bg-indigo-700 cursor-pointer'>
-                                    Sign In
-                                </Button>
+                                {
+                                    user ? (
+                                        <div>
+                                            <div className='flex items-center gap-3'>
+                                                <Avatar>
+                                                    <AvatarFallback className='bg-indigo-100 
+                                                text-xm font-medium text-indigo-600'
+                                                    >
+                                                        {
+                                                            user?.name.split(" ").map((part) => part[0]).join("").
+                                                                toUpperCase()
+                                                        }
+                                                    </AvatarFallback>
+
+                                                    <span className='text-sm font-medium text-slate-700'>
+                                                        {
+                                                            user?.name
+                                                        }
+                                                    </span>
+                                                </Avatar>
+                                            </div>
+                                            <Button onClick={handleLogout}
+                                                variant='outline' className='w-full gap-1.5'
+                                            >
+                                                <LogOut className='w-4 h-4' />
+                                                Logout
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <Button
+                                            onClick={() => setOpenModal(!openModal)}
+                                            className='w-full bg-indigo-600 hover:bg-indigo-700 cursor-pointer'>
+                                            Sign In
+                                        </Button>
+                                    )
+                                }
                             </div>
                         </div>
                     )
