@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from './redux/store/store';
 import Admin from './pages/Admin';
 import Partner from './pages/Partner';
+import { Toaster } from './components/ui/sonner';
 
 
 interface ISocialLinks {
@@ -65,6 +66,9 @@ function App() {
 
   return (
     <div>
+
+      <Toaster/>
+      
       <Routes>
         <Route path="/" element={user?.role === "admin" ? (<Navigate to="/admin" replace />) : (<Home />)} />
         <Route path="/admin" element={user?.role === "admin" ? (<Admin />) : (<Navigate to="/" replace />)} />
