@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '@/redux/store/store';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { logoutUser, setUserData } from '@/redux/slice/userSlice';
+import { toast } from 'sonner';
 
 
 function Home() {
@@ -30,9 +31,11 @@ function Home() {
             });
             const user = response?.data?.data;
             dispatch(setUserData(user));
+            toast.success("Login Successfully")
             setOpenModal(false);
         } catch (error) {
             console.log(error);
+            toast.error("Failed to login")
         }
     }
 
@@ -40,11 +43,13 @@ function Home() {
         try {
             const response = await api.get("/auth/logout");
 
-            if (response?.data?.data?.success) {
+            if (response?.data?.success) {
                 dispatch(logoutUser());
             }
+            toast.success("Logout Successfully")
         } catch (error) {
-            console.log("logout error", error)
+            console.log("logout error", error);
+            toast.error("Failed to logout");
         }
     }
 
@@ -67,8 +72,8 @@ function Home() {
                         {
                             user ? (
                                 <div className='flex items-center gap-3'>
-                                    <div className='flex items-center gap-3'>
-                                        <Avatar>
+                                    <div className='flex items-center gap-2'>
+                                        <Avatar className='w-8 h-8'>
                                             <AvatarFallback className='bg-indigo-100 
                                                 text-xm font-medium text-indigo-600'
                                             >
@@ -78,14 +83,15 @@ function Home() {
                                                 }
                                             </AvatarFallback>
 
-                                            <span className='text-sm font-medium text-slate-700'>
-                                                {
-                                                    user?.name
-                                                }
-                                            </span>
                                         </Avatar>
+
+                                        <span className='text-sm font-medium text-slate-700'>
+                                            {
+                                                user?.name
+                                            }
+                                        </span>
                                     </div>
-                                    <Button onClick={handleLogout} 
+                                    <Button onClick={handleLogout}
                                         variant='outline' className='gap-1.5'
                                     >
                                         <LogOut className='w-4 h-4' />
@@ -112,14 +118,14 @@ function Home() {
                 {
                     openMenu && (
                         <div className='md:hidden'>
-                            <div className='flex flex-col gap-4 border-t border-slate-100 px-4  py-4 sm:px-6 md:hidden'>
+                            <div className='flex flex-col gap-4 border-t border-slate-100 px-4 py-4 sm:px-6 md:hidden'>
                                 {
                                     user ? (
                                         <div>
-                                            <div className='flex items-center gap-3'>
-                                                <Avatar>
+                                            <div className='flex items-center gap-2 mb-3'>
+                                                <Avatar className='w-8 h-8'>
                                                     <AvatarFallback className='bg-indigo-100 
-                                                text-xm font-medium text-indigo-600'
+                                                        text-xm font-medium text-indigo-600'
                                                     >
                                                         {
                                                             user?.name.split(" ").map((part) => part[0]).join("").
@@ -127,12 +133,13 @@ function Home() {
                                                         }
                                                     </AvatarFallback>
 
-                                                    <span className='text-sm font-medium text-slate-700'>
-                                                        {
-                                                            user?.name
-                                                        }
-                                                    </span>
                                                 </Avatar>
+
+                                                <span className='text-sm font-medium text-slate-700'>
+                                                    {
+                                                        user?.name
+                                                    }
+                                                </span>
                                             </div>
                                             <Button onClick={handleLogout}
                                                 variant='outline' className='w-full gap-1.5'
