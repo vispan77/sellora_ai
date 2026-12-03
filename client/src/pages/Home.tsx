@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import logo from "../assets/logo.png";
 import { Button } from "@/components/ui/button";
-import { LogOut, Menu, X } from "lucide-react";
+import { BookOpen, Code2, GraduationCap, LayoutTemplate, LogOut, Menu, MessageSquare, X, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FcGoogle } from 'react-icons/fc';
 import { signInWithPopup } from 'firebase/auth';
@@ -12,7 +12,46 @@ import type { AppDispatch, RootState } from '@/redux/store/store';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { logoutUser, setUserData } from '@/redux/slice/userSlice';
 import { toast } from 'sonner';
+import { motion } from "motion/react"
+import { useNavigate } from 'react-router-dom';
+import img from "../assets/image.png";
 
+interface Categories {
+    title: string,
+    icon: LucideIcon
+}
+
+interface Step {
+    number: number,
+    title: string,
+    desc: string
+};
+
+const categories: Categories[] = [
+    { title: "Courses", icon: GraduationCap },
+    { title: "Source Code", icon: Code2 },
+    { title: "Templates", icon: LayoutTemplate },
+    { title: "Ebooks", icon: BookOpen },
+    { title: "AI Prompts", icon: MessageSquare },
+]
+
+const steps: Step[] = [
+    {
+        number: 1,
+        title: "Explore Products",
+        desc: "Browse thousands of high-quality digital assets across multiple categories.",
+    },
+    {
+        number: 2,
+        title: "Purchase Instantly",
+        desc: "Secure checkout and immediate access to your downloaded files or links.",
+    },
+    {
+        number: 3,
+        title: "Sell & Earn",
+        desc: "Join as a creator, upload your work, and start generating passive income.",
+    },
+];
 
 function Home() {
 
@@ -21,6 +60,7 @@ function Home() {
     const [openMenu, setOpenMenu] = useState<Boolean>(false);
     const [openModal, setOpenModal] = useState<Boolean>(false);
     const { user } = useSelector((state: RootState) => state.user);
+    const navigate = useNavigate();
 
     const googleAuth = async () => {
         try {
@@ -161,6 +201,128 @@ function Home() {
                     )
                 }
             </header>
+
+            <main className='bg-gradient-to-br from-indigo-50 via-white to-cyan-50'>
+                <div className='mx-auto max-w-6xl grid grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-20
+                    md:grid-cols-2 md:gap-2'
+                >
+                    <motion.div
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className='space-y-6 text-center md:text-left'
+                    >
+                        <span className='inline-block rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium
+                            tracking-wide text-indigo-600'
+                        >
+                            PREMIUM MARKETPLACE
+                        </span>
+                        <h1 className='text-2xl font-semibold  leading-tight text-slate-900 sm:text-3xl md:text-4xl'>
+                            Dicover Premium digital product build by creators
+                        </h1>
+                        <p className='mx-auto max-w-md text-slate-600 md:mx-0'>
+                            Buy courses, source code, templates, Ai prompt, ebooks and digital assests from trusted creators.
+                            Elevate your project with top-tier resources
+                        </p>
+                        <div className='flex justify-center pt-2 md:justify-start'>
+                            {
+                                user ? (
+                                    <Button onClick={() => navigate("/partner")}
+                                        className="bg-indigo-600 px-2 hover:bg-indigo-700">
+                                        Start selling your digital products
+                                    </Button>
+                                ) : (
+                                    <Button onClick={() => setOpenModal(true)}
+                                        className="bg-indigo-600 px-2 hover:bg-indigo-700">
+                                        Become a partner
+                                    </Button>
+                                )
+                            }
+                        </div>
+
+                    </motion.div>
+
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.6, delay: 0.15 }}
+                        className="rounded-2xl bg-white p-4 shadow-xl shadow-indigo-100 sm:p-6"
+                    >
+                        <img src={img} alt="img"
+                            className='w-full rounded-lg object-cover'
+                        />
+
+                    </motion.div>
+                </div>
+
+            </main>
+
+            <section className='mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:px-24'>
+                <motion.div
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className='mb-10 text-center sm:mb-12'
+                >
+                    <h2 className='text-lg font-semibold text-slate-900'>
+                        Popular Categories
+                    </h2>
+                    <p className="mt-2 text-sm text-slate-500">
+                        Explore our curated selection of high-quality digital assests.
+                    </p>
+                </motion.div>
+
+                <div className='flex flex-wrap justify-center gap-2'>
+                    {
+                        categories.map((cat, i) => {
+                            const Icon = cat.icon
+                            return (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 24 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: i * 0.06 }}
+                                    className='flex w-28 flex-col items-center gap-2 rounded-xl border 
+                                        bg-slate-50 px-4 py-5 text-center transition-colors sm:w-32 
+                                        hover:border-indigo-200 bg-indigo-50 border-slate-100'
+                                >
+                                    <Icon
+                                        className="h-6 w-6 hover:text-indigo-600 text-slate-700"
+                                    />
+                                    <span
+                                        className="font-mono text-xs hover:text-indigo-600 text-slate-700"
+                                    >
+                                        {cat.title}
+                                    </span>
+                                </motion.div>
+                            )
+                        })
+                    }
+                </div>
+
+            </section>
+
+            <section className='bg-indigo-50/60 py-16 sm:py-24'>
+                <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+                    <motion.div
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={{ once: true, amount: 0.4 }}
+                        // variants={fadeUp}
+                    >
+                        <h2 className="text-lg font-semibold text-slate-900">How It Works</h2>
+                        <p className="mt-2 text-sm text-slate-500">
+                            A seamless experience for both buyers and creators.
+                        </p>
+                    </motion.div>
+
+                    <div className='mt-14 grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6'>
+
+                    </div>
+
+                </div>
+
+            </section>
 
             <Dialog open={openModal} onOpenChange={setOpenModal}>
                 <DialogContent className='sm:max-w-sm'>
