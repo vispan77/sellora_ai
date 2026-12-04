@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser"
 import dbConnect from "./config/dbConnect.js";
 import authRouter from "./routes/authRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
+import partnerRouter from "./routes/partnerRoutes.js";
 const app = express();
 
 app.use(express.json());
@@ -20,6 +21,7 @@ app.get("/", (req, res) => {
 //middlewares for the login and logout routes
 app.use("/", authRouter);
 app.use("/admin", adminRouter);
+app.use("/partner", partnerRouter)
 
 
 //server listening 

@@ -3,6 +3,7 @@ import { successResponse, errorResponse } from "../../../../shared/src/utils/hel
 import User from '../models/User.js';
 
 
+//get the admin detials
 const getAdmin = async(req: Request, res: Response) => {
     try {
         const admin = await User.findOne({
