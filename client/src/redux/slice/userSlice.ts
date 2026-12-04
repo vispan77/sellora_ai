@@ -40,7 +40,7 @@ const userSlice = createSlice({
         },
 
         setPartnerData: (state, action: PayloadAction<IUser | null>) => {
-            state.user = action.payload
+            state.partner = action.payload
         },
 
     }
