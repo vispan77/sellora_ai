@@ -6,6 +6,7 @@ import type { RootState } from './redux/store/store';
 import Admin from './pages/Admin';
 import Partner from './pages/Partner';
 import { Toaster } from './components/ui/sonner';
+import getAdmin from './hooks/getAdmin';
 
 
 interface ISocialLinks {
@@ -48,9 +49,17 @@ export interface IUser {
 
 }
 
+export interface IAdmin {
+  name: string,
+  email: string
+}
+
 function App() {
   //get the current user from the redis
   useGetCurrentUser();
+
+  //get the admin from the api call
+  getAdmin();
 
   const { user, loading } = useSelector((state: RootState) => state.user);
 

@@ -27,7 +27,8 @@ function useGetCurrentUser() {
 
 
         } catch (error) {
-            dispatch(setLoading(false))
+            dispatch(setLoading(false));
+            dispatch(setUserData(null));
         }
     }
 
