@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import logo from "../assets/logo.png";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Code2, GraduationCap, LayoutTemplate, LogOut, Menu, MessageSquare, X, type LucideIcon } from "lucide-react";
+import { BookOpen, Code2, Contact, GraduationCap, LayoutTemplate, LogOut, Menu, MessageSquare, X, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FcGoogle } from 'react-icons/fc';
 import { signInWithPopup } from 'firebase/auth';
@@ -308,7 +308,7 @@ function Home() {
                         initial="hidden"
                         whileInView="show"
                         viewport={{ once: true, amount: 0.4 }}
-                        // variants={fadeUp}
+                    // variants={fadeUp}
                     >
                         <h2 className="text-lg font-semibold text-slate-900">How It Works</h2>
                         <p className="mt-2 text-sm text-slate-500">
@@ -317,12 +317,78 @@ function Home() {
                     </motion.div>
 
                     <div className='mt-14 grid grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-6'>
+                        {
+                            steps?.map((step, i) => (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 24 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: i * 0.1 }}
+                                    className='relative flex flex-col items-center'
+                                >
+
+                                    {
+                                        i !== 0 && (
+                                            <span className="absolute right-1/2 top-5 hidden h-0.5 
+                                                w-full bg-slate-300 sm:block"
+                                            >
+                                            </span>
+                                        )
+                                    }
+
+                                    <div className='relative z-10 mb-4 flex h-10 w-10 items-center 
+                                        justify-center rounded-full bg-white text-sm font-semibold 
+                                        text-slate-700 shadow-sm hover:bg-indigo-600 hover:text-white'
+                                    >
+                                        {step.number}
+                                    </div>
+
+                                    <h3 className="font-medium text-slate-900">
+                                        {step.title}
+                                    </h3>
+                                    {/* divider line jo heading ko description se separate karti hai */}
+                                    <div className="my-3 h-px w-28 bg-slate-200" />
+                                    <p className="max-w-[220px] text-sm text-slate-500">
+                                        {step.desc}
+                                    </p>
+
+                                </motion.div>
+                            ))
+                        }
 
                     </div>
 
                 </div>
 
             </section>
+
+            <footer className="bg-slate-950 py-12 text-slate-300">
+                <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center sm:px-6">
+                    <div className="flex items-center gap-2">
+                        <img
+                            src={logo}
+                            alt="SelloraAI logo"
+                            className="h-6 w-6 rounded-sm object-contain"
+                        />
+                        <span className="text-base font-semibold text-white">SelloraAI</span>
+                    </div>
+
+                    <p className="max-w-sm text-sm text-slate-400">
+                        The premier infrastructure for AI-driven commerce. Empowering creators
+                        globally.
+                    </p>
+
+                    <div className="flex text-sm item-center justify-center gap-2 text-slate-400">
+                        <Contact size={20} /> Email -
+                        {/* {admin?.email} */}
+
+                    </div>
+
+                    <div className="mt-4 w-full border-t border-slate-800 pt-6 text-xs text-slate-500">
+                        © {new Date().getFullYear()} SelloraAI. All rights reserved.
+                    </div>
+                </div>
+            </footer>
 
             <Dialog open={openModal} onOpenChange={setOpenModal}>
                 <DialogContent className='sm:max-w-sm'>
