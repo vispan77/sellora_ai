@@ -8,7 +8,7 @@ const getAdmin = async(req: Request, res: Response) => {
         const admin = await User.findOne({
             role: "admin",
             isActive: true
-        }).populate("name email").lean();
+        }).select("name email").lean();
 
         if(!admin){
             return errorResponse(res, 400, false, `Admin not Found`)

@@ -140,7 +140,7 @@ const userSchema = new mongoose.Schema<IUser>({
         default: 0,
         min: 0
     },
-    isActice: {
+    isActive: {
         type: Boolean,
         default: true
     },
