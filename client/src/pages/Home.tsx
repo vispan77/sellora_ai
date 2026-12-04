@@ -59,7 +59,7 @@ function Home() {
 
     const [openMenu, setOpenMenu] = useState<Boolean>(false);
     const [openModal, setOpenModal] = useState<Boolean>(false);
-    const { user } = useSelector((state: RootState) => state.user);
+    const { user, admin } = useSelector((state: RootState) => state.user);
     const navigate = useNavigate();
 
     const googleAuth = async () => {
@@ -278,6 +278,7 @@ function Home() {
                             const Icon = cat.icon
                             return (
                                 <motion.div
+                                    key={i}
                                     initial={{ opacity: 0, y: 24 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
@@ -320,6 +321,7 @@ function Home() {
                         {
                             steps?.map((step, i) => (
                                 <motion.div
+                                    key={i}
                                     initial={{ opacity: 0, y: 24 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
@@ -380,7 +382,7 @@ function Home() {
 
                     <div className="flex text-sm item-center justify-center gap-2 text-slate-400">
                         <Contact size={20} /> Email -
-                        {/* {admin?.email} */}
+                        {admin?.email}
 
                     </div>
 
