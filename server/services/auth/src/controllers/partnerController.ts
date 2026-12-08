@@ -55,6 +55,144 @@ const getPartner = async (req: Request, res: Response) => {
     }
 }
 
+
+const updatePartnerProfile = async (req: Request, res: Response) => {
+    try {
+        const sessionId = req?.cookies?.session;
+
+        if (!sessionId) {
+            return errorResponse(res, 401, false, "Unauthorized");
+        }
+
+        const session = await redis.get(`session:${sessionId}`);
+
+        if (!session) {
+            return errorResponse(res, 401, false, "Session Expired");
+        }
+
+        const sessionData = JSON.parse(session);
+        const userId = sessionData.userId;
+
+        if (!userId) {
+            return errorResponse(res, 401, false, "Invalid Session");
+        }
+
+        const partner = await User.findById(userId);
+
+        if (!partner) {
+            return errorResponse(res, 404, false, "Partner not found");
+        }
+
+        const { name, newPartnerProfile, newPaymentDetails } = req.body;
+
+        if (name !== undefined) {
+            partner.name = name.trim();
+        }
+
+        if (newPartnerProfile) {
+
+            const currentProfile = partner.partnerProfile;
+
+            const currentSlug = currentProfile?.slug?.trim() || "";
+
+            const newSlug = newPartnerProfile?.slug?.trim().toLowerCase();
+
+            if (currentSlug) {
+
+                // Partner already has the slug and slug cannot be updated
+                if (newSlug && newSlug !== currentSlug.toLowerCase()) {
+                    return errorResponse(res, 409, false, "Partner Profile slug cannot be updated once created");
+                }
+
+            } else {
+
+                if (!newSlug) {
+                    return errorResponse(res, 400, false, "Partner Profile slug is required");
+                }
+
+                // Check the uniqueness of the slug
+                const existingPartner = await User.findOne({
+                    "partnerProfile.slug": newSlug,
+                    _id: {
+                        $ne: partner._id
+                    }
+                });
+
+                if (existingPartner) {
+                    return errorResponse(res, 409, false, "This Profile slug is already taken");
+                }
+            }
+
+            const currentSocialLinks = currentProfile?.socialLinks;
+
+            // Create complete partnerProfile object
+            partner.partnerProfile = {
+                slug: currentSlug || newSlug || "",
+
+                bio: newPartnerProfile?.bio?.trim()
+                    ?? currentProfile?.bio
+                    ?? "",
+
+                website: newPartnerProfile?.website?.trim()
+                    ?? currentProfile?.website
+                    ?? "",
+
+                socialLinks: {
+                    youtube: newPartnerProfile?.socialLinks?.youtube.trim() ?? currentSocialLinks?.youtube.trim() ?? "",
+                    instagram: newPartnerProfile?.socialLinks?.instagram.trim() ?? currentSocialLinks?.instagram.trim() ?? "",
+                    facebook: newPartnerProfile?.socialLinks?.facebook.trim() ?? currentSocialLinks?.facebook.trim() ?? "",
+                    twitter: newPartnerProfile?.socialLinks?.twitter.trim() ?? currentSocialLinks?.twitter.trim() ?? "",
+                    linkedin: newPartnerProfile?.socialLinks?.linkedin.trim() ?? currentSocialLinks?.linkedin.trim() ?? "",
+                    github: newPartnerProfile?.socialLinks?.github.trim() ?? currentSocialLinks?.github.trim() ?? "",
+                },
+
+
+
+            };
+        }
+
+        if (newPaymentDetails) {
+            const currentPaymentDetails = partner.paymentDetails;
+
+            partner.paymentDetails = {
+                method: newPaymentDetails?.method?.trim() ?? currentPaymentDetails?.method?.trim() ?? "upi",
+                upiId: newPaymentDetails?.upiId?.trim() ?? currentPaymentDetails?.upiId?.trim() ?? "",
+                accountHolderName: newPaymentDetails?.accountHolderName?.trim() ?? currentPaymentDetails?.accountHolderName?.trim() ?? "",
+                accountNumber: newPaymentDetails?.accountNumber?.trim() ?? currentPaymentDetails?.accountNumber?.trim() ?? "",
+                ifscCode: newPaymentDetails?.ifscCode?.trim() ?? currentPaymentDetails?.ifscCode?.trim() ?? "",
+            };
+        }
+
+        await partner.save();
+
+        const updatedSession = {
+            userId: partner._id,
+            name: partner.name,
+            email: partner.email,
+            role: partner.role
+        }
+
+        await redis.set(`session:${sessionId}`, JSON.stringify(updatedSession), "EX", 7 * 24 * 60 * 60);
+
+        const updatedPartner = partner.toObject();
+
+        await redis.set(`partner:${partner._id}`, JSON.stringify(updatedPartner));
+
+        return successResponse(res, 200, true, "Partner profile updated successfully", updatedPartner);
+
+    } catch (error: any) {
+        if(error.code === 11000) {
+            return errorResponse(res, 409, false, "This Profile slug is already taken");
+        }
+        return errorResponse(res, 500, false, `Failed to update partner profile ${error}`);
+    }
+};
+
+
+
+
+
 export {
-    getPartner
+    getPartner, 
+    updatePartnerProfile
 }

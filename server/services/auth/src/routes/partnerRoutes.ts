@@ -3,13 +3,14 @@ const partnerRouter = express.Router();
 
 
 //import the controller
-import { getPartner } from "../controllers/partnerController.js";
+import { getPartner, updatePartnerProfile } from "../controllers/partnerController.js";
 
 
 
 
 //mapp the routes
-partnerRouter.get("/get", getPartner)
+partnerRouter.get("/get", getPartner);
+partnerRouter.patch("/update", updatePartnerProfile);
 
 
 //export the authrouter
