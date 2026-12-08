@@ -34,7 +34,7 @@ export interface IUser extends Document {
     paymentDetails: IPaymentDetails,
     totalSales: number,
     totalRevenue: number,
-    isActice: boolean,
+    isActive: boolean,
     createdAt: Date,
     updatedAt: Date
 

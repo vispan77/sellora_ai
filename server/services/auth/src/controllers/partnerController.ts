@@ -138,12 +138,12 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
                     ?? "",
 
                 socialLinks: {
-                    youtube: newPartnerProfile?.socialLinks?.youtube.trim() ?? currentSocialLinks?.youtube.trim() ?? "",
-                    instagram: newPartnerProfile?.socialLinks?.instagram.trim() ?? currentSocialLinks?.instagram.trim() ?? "",
-                    facebook: newPartnerProfile?.socialLinks?.facebook.trim() ?? currentSocialLinks?.facebook.trim() ?? "",
-                    twitter: newPartnerProfile?.socialLinks?.twitter.trim() ?? currentSocialLinks?.twitter.trim() ?? "",
-                    linkedin: newPartnerProfile?.socialLinks?.linkedin.trim() ?? currentSocialLinks?.linkedin.trim() ?? "",
-                    github: newPartnerProfile?.socialLinks?.github.trim() ?? currentSocialLinks?.github.trim() ?? "",
+                    youtube: newPartnerProfile?.socialLinks?.youtube.trim() ?? currentSocialLinks?.youtube ?? "",
+                    instagram: newPartnerProfile?.socialLinks?.instagram.trim() ?? currentSocialLinks?.instagram ?? "",
+                    facebook: newPartnerProfile?.socialLinks?.facebook.trim() ?? currentSocialLinks?.facebook ?? "",
+                    twitter: newPartnerProfile?.socialLinks?.twitter.trim() ?? currentSocialLinks?.twitter ?? "",
+                    linkedin: newPartnerProfile?.socialLinks?.linkedin.trim() ?? currentSocialLinks?.linkedin ?? "",
+                    github: newPartnerProfile?.socialLinks?.github.trim() ?? currentSocialLinks?.github ?? "",
                 },
 
 
