@@ -52,7 +52,7 @@ function Partner() {
             instagram: data?.partnerProfile?.socialLinks?.instagram || "",
           }
         },
-        newPartnerEmail: {
+        newPaymentDetails: {
           method: data?.paymentDetails?.method || "upi",
           upiId: data?.paymentDetails?.upiId || "",
           accountHolderName: data?.paymentDetails?.accountHolderName || "",
