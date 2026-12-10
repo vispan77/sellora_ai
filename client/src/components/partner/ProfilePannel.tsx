@@ -572,3 +572,4 @@ function ProfilePanel({ partner, onSave, onCancel, saving = false, }: ProfilePan
   );
 }
 
+export default ProfilePanel;
