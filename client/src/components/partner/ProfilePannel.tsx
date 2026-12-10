@@ -1,53 +1,74 @@
-import type { IUser } from '@/App';
-import React, { useState } from 'react';
-import { Button } from '../ui/button';
-import { ExternalLink, Globe } from 'lucide-react';
-import { Card, CardContent } from '../ui/card';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Textarea } from '../ui/textarea';
+import { useEffect, useState } from "react";
+import { Globe } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group";
 
 import { FaYoutube } from "react-icons/fa";
 import { FaInstagram } from "react-icons/fa";
 import { FaLinkedin } from "react-icons/fa6";
 import { FaGithub } from "react-icons/fa";
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
-import { Badge } from '../ui/badge';
 
+import type { IUser } from "@/App";
+import SocialInput from "../SocialInput";
 
-
-interface ProfilePannelProps {
+interface ProfilePanelProps {
   partner: IUser;
-  onSave: (data: IUser) => void;
-  onCancel: () => void;
-  saving: boolean;
+  onSave?: (data: IUser) => void;
+  onCancel?: () => void;
+  saving?: boolean;
 }
 
-function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePannelProps) {
+const BIO_MAX_LENGTH = 500;
+
+function ProfilePanel({ partner, onSave, onCancel, saving = false, }: ProfilePanelProps) {
 
   const [form, setForm] = useState<IUser>(partner);
 
-  const BIO_MAX_LENGTH = 500;
+  useEffect(() => {
+    setForm(partner);
+  }, [partner]);
 
-  const updateUser = (key: "name", value: string) => {
-    setForm((previousForm) => ({
-      ...previousForm,
-      [key]: value
-    }))
-  }
+  const updateUser = (
+    key: "name" | "email",
+    value: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
 
-  const updatePartnerProfile = (key: "slug" | "bio" | "website", value: string) => {
-    setForm((previousForm) => ({
-      ...previousForm,
+  const updatePartnerProfile = (
+    key: "slug" | "bio" | "website",
+    value: string
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+
       partnerProfile: {
-        ...previousForm.partnerProfile,
-        [key]: value
-      }
-    }))
-  }
+        ...prev.partnerProfile,
+
+        [key]: value,
+      },
+    }));
+  };
 
   const updateSocial = (
-    key: "youtube" | "instagram" | "linkedin" | "github",
+    key:
+      | "youtube"
+      | "instagram"
+      | "linkedin"
+      | "github",
     value: string
   ) => {
     setForm((prev) => ({
@@ -65,21 +86,31 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
     }));
   };
 
-  const updatePatmentDetails = (
-    key: "method" | "upiId" | "accountHolderName" | "accountNumber"
-      | "ifscCode", value: string
+  const updatePayment = (
+    key:
+      | "method"
+      | "upiId"
+      | "accountHolderName"
+      | "accountNumber"
+      | "ifscCode",
+    value: string
   ) => {
-    setForm((previousFormData) => ({
-      ...previousFormData,
+    setForm((prev) => ({
+      ...prev,
+
       paymentDetails: {
-        ...previousFormData.paymentDetails,
-        [key]: key === "method" ? (value as "upi" | "bank") : value
-      }
-    }))
-  }
+        ...prev.paymentDetails,
+
+        [key]:
+          key === "method"
+            ? (value as "upi" | "bank")
+            : value,
+      },
+    }));
+  };
 
   return (
-    <div className='mx-auto max-w-3xl px-8 py-10'>
+    <div className="mx-auto max-w-3xl px-8 py-10">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
@@ -93,38 +124,51 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
           </p>
         </div>
 
-        {
-          partner?.partnerProfile?.slug && (
-            <Button variant="outline" className="shrink-0">
-              <ExternalLink className='mr-2 w-h h-4' />
-              View Public Profile
-            </Button>
-          )
-        }
-
+        {partner.partnerProfile?.slug && (
+          <Button
+            variant="outline"
+            onClick={() =>
+              window.open(
+                `/profile/${partner.partnerProfile?.slug}`,
+                "_blank",
+                "noopener,noreferrer"
+              )
+            }
+            className="shrink-0"
+          >
+            <ExternalLink className="mr-2 h-4 w-4" />
+            View Public Profile
+          </Button>
+        )}
       </div>
-
       <Card>
-        <CardContent className='space-y-10 py-8'>
+        <CardContent className="space-y-10 py-8">
 
-          <section className='sapce-y-5'>
-            <h2 className='border-b pb-3 text-lg font-semibold'>
+          {/* Basic Information */}
+          <section className="space-y-5">
+            <h2 className="border-b pb-3 text-lg font-semibold">
               Basic Information
             </h2>
 
-            <div className='grid gap-5 grid-cols-1 sm:grid-cols-2'>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-              <div className='space-y-1.5'>
-
-                <Label htmlFor='name'>
-                  Full name{" "}
-                  <span className='text-red-500'>*</span>
+              <div className="space-y-1.5">
+                <Label htmlFor="name">
+                  Full Name{" "}
+                  <span className="text-red-500">
+                    *
+                  </span>
                 </Label>
 
                 <Input
-                  id='name'
+                  id="name"
                   value={form.name}
-                  onChange={(event) => updateUser("name", event.target.value)}
+                  onChange={(e) =>
+                    updateUser(
+                      "name",
+                      e.target.value
+                    )
+                  }
                 />
               </div>
 
@@ -140,27 +184,24 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                   disabled
                 />
               </div>
+
             </div>
           </section>
 
-          <section className='sapce-y-5'>
-            <h2 className='border-b pb-3 text-lg font-semibold'>
+          {/* Partner Profile */}
+          <section className="space-y-5">
+            <h2 className="border-b pb-3 text-lg font-semibold">
               Partner Profile
             </h2>
 
             <div className="space-y-1.5">
-
               <Label htmlFor="profileSlug">
                 Profile Slug <span className="text-red-500">*</span>
               </Label>
-
-              <div className="flex items-center rounded-md border bg-white overflow-hidden 
-                focus-within:ring-1 focus-within:ring-indigo-500"
-              >
+              <div className="flex items-center rounded-md border bg-white overflow-hidden focus-within:ring-1 focus-within:ring-indigo-500">
                 <span className="pl-3 text-sm text-slate-400 whitespace-nowrap">
                   sellora.ai/profile/
                 </span>
-
                 <Input
                   id="profileSlug"
                   placeholder="your-profile-name"
@@ -176,35 +217,45 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                   className="border-0 focus-visible:ring-0 shadow-none"
                 />
               </div>
-
               <p className="text-xs text-slate-400">
                 This will be used as your public partner profile URL.
               </p>
-
             </div>
 
-            <div className='space-y-1.5'>
-              <div className='flex justify-between'>
-                <Label htmlFor='bio'>
+            <div className="space-y-1.5">
+              <div className="flex justify-between">
+                <Label htmlFor="bio">
                   Bio{" "}
-                  <span className='text-red-500'>*</span>
+                  <span className="text-red-500">
+                    *
+                  </span>
                 </Label>
 
-                <span className='text-sm text-slate-400'>
+                <span className="text-xs text-slate-400">
                   {
-                    (form.partnerProfile.bio || "").length
-                  } / {BIO_MAX_LENGTH}
+                    (
+                      form.partnerProfile?.bio ??
+                      ""
+                    ).length
+                  }
+                  /{BIO_MAX_LENGTH}
                 </span>
               </div>
 
               <Textarea
-                id='bio'
+                id="bio"
                 rows={4}
                 maxLength={BIO_MAX_LENGTH}
-                value={form.partnerProfile.bio}
-                onChange={(event) => updatePartnerProfile("bio", event.target.value)}
+                value={
+                  form.partnerProfile?.bio ?? ""
+                }
+                onChange={(e) =>
+                  updatePartnerProfile(
+                    "bio",
+                    e.target.value
+                  )
+                }
               />
-
             </div>
 
             <div className="space-y-1.5">
@@ -245,7 +296,10 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                 id="youtube"
                 label="YouTube"
                 icon={<FaYoutube />}
-                value={form.partnerProfile?.socialLinks?.youtube ?? ""}
+                value={
+                  form.partnerProfile
+                    ?.socialLinks?.youtube ?? ""
+                }
                 onChange={(value) =>
                   updateSocial(
                     "youtube",
@@ -258,7 +312,10 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                 id="instagram"
                 label="Instagram"
                 icon={<FaInstagram />}
-                value={form.partnerProfile?.socialLinks?.instagram ?? ""}
+                value={
+                  form.partnerProfile
+                    ?.socialLinks?.instagram ?? ""
+                }
                 onChange={(value) =>
                   updateSocial(
                     "instagram",
@@ -271,7 +328,10 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                 id="linkedin"
                 label="LinkedIn"
                 icon={<FaLinkedin />}
-                value={form.partnerProfile?.socialLinks?.linkedin ?? ""}
+                value={
+                  form.partnerProfile
+                    ?.socialLinks?.linkedin ?? ""
+                }
                 onChange={(value) =>
                   updateSocial(
                     "linkedin",
@@ -284,7 +344,10 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
                 id="github"
                 label="GitHub"
                 icon={<FaGithub />}
-                value={form.partnerProfile?.socialLinks?.github ?? ""}
+                value={
+                  form.partnerProfile
+                    ?.socialLinks?.github ?? ""
+                }
                 onChange={(value) =>
                   updateSocial(
                     "github",
@@ -296,142 +359,176 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
             </div>
           </section>
 
+          {/* Payment */}
           <section className="space-y-5">
             <h2 className="border-b pb-3 text-lg font-semibold">
               Payment Details
             </h2>
 
             <RadioGroup
-              value={form?.paymentDetails?.method}
-              onValueChange={(value) => updatePatmentDetails("method", value)}
+              value={form.paymentDetails.method}
+              onValueChange={(value) =>
+                updatePayment(
+                  "method",
+                  value
+                )
+              }
               className="flex gap-6"
             >
-              <div className='flex items-center gap-2'>
-                <RadioGroupItem id='upi' value="upi" />
-                <Label htmlFor='upi'>
+              <div className="flex items-center gap-2">
+                <RadioGroupItem
+                  value="upi"
+                  id="upi"
+                />
+
+                <Label htmlFor="upi">
                   UPI
                 </Label>
               </div>
 
-              <div className='flex items-center gap-2'>
-                <RadioGroupItem id='bank' value="bank" />
-                <Label htmlFor='bank'>
-                  BANK
+              <div className="flex items-center gap-2">
+                <RadioGroupItem
+                  value="bank"
+                  id="bank"
+                />
+
+                <Label htmlFor="bank">
+                  Bank Account
                 </Label>
               </div>
-
             </RadioGroup>
 
-            {
-              form?.paymentDetails.method === "upi" ? (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {form.paymentDetails.method ===
+              "upi" ? (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="upiId">
-                      UPI ID{" "}
-                      <span className="text-red-500">
-                        *
-                      </span>
-                    </Label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="upiId">
+                    UPI ID{" "}
+                    <span className="text-red-500">
+                      *
+                    </span>
+                  </Label>
 
-                    <Input
-                      id="upiId"
-                      value={form.paymentDetails.upiId ?? ""}
-                      onChange={(e) => updatePatmentDetails(
+                  <Input
+                    id="upiId"
+                    value={
+                      form.paymentDetails
+                        .upiId ?? ""
+                    }
+                    onChange={(e) =>
+                      updatePayment(
                         "upiId",
                         e.target.value
                       )
-                      }
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="accountHolderName">
-                      Account Holder Name{" "}
-                      <span className="text-red-500">
-                        *
-                      </span>
-                    </Label>
-
-                    <Input
-                      id="accountHolderName"
-                      value={form.paymentDetails.accountHolderName ?? ""}
-                      onChange={(e) => updatePatmentDetails(
-                        "accountHolderName",
-                        e.target.value
-                      )
-                      }
-                    />
-                  </div>
-
+                    }
+                  />
                 </div>
 
-              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="accountHolderName">
+                    Account Holder Name{" "}
+                    <span className="text-red-500">
+                      *
+                    </span>
+                  </Label>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="accountHolderName">
-                      Account Holder Name{" "}
-                      <span className="text-red-500">
-                        *
-                      </span>
-                    </Label>
-
-                    <Input
-                      id="accountHolderName"
-                      value={form.paymentDetails.accountHolderName ?? ""}
-                      onChange={(e) => updatePatmentDetails(
+                  <Input
+                    id="accountHolderName"
+                    value={
+                      form.paymentDetails
+                        .accountHolderName ??
+                      ""
+                    }
+                    onChange={(e) =>
+                      updatePayment(
                         "accountHolderName",
                         e.target.value
                       )
-                      }
-                    />
-                  </div>
+                    }
+                  />
+                </div>
+
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="accountHolderName">
+                    Account Holder Name{" "}
+                    <span className="text-red-500">
+                      *
+                    </span>
+                  </Label>
+
+                  <Input
+                    id="accountHolderName"
+                    value={
+                      form.paymentDetails
+                        .accountHolderName ??
+                      ""
+                    }
+                    onChange={(e) =>
+                      updatePayment(
+                        "accountHolderName",
+                        e.target.value
+                      )
+                    }
+                  />
+                </div>
 
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="accountNumber">
-                      Account Number{" "}
-                      <span className="text-red-500">
-                        *
-                      </span>
-                    </Label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="accountNumber">
+                    Account Number{" "}
+                    <span className="text-red-500">
+                      *
+                    </span>
+                  </Label>
 
-                    <Input
-                      id="accountNumber"
-                      value={form.paymentDetails.accountNumber ?? ""}
-                      onChange={(e) => updatePatmentDetails(
+                  <Input
+                    id="accountNumber"
+                    value={
+                      form.paymentDetails
+                        .accountNumber ??
+                      ""
+                    }
+                    onChange={(e) =>
+                      updatePayment(
                         "accountNumber",
                         e.target.value
                       )
-                      }
-                    />
-                  </div>
+                    }
+                  />
+                </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="ifscCode">
-                      IFSC Code{" "}
-                      <span className="text-red-500">
-                        *
-                      </span>
-                    </Label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ifscCode">
+                    IFSC Code{" "}
+                    <span className="text-red-500">
+                      *
+                    </span>
+                  </Label>
 
-                    <Input
-                      id="ifscCode"
-                      value={form.paymentDetails.ifscCode ?? ""}
-                      onChange={(e) => updatePatmentDetails(
+                  <Input
+                    id="ifscCode"
+                    value={
+                      form.paymentDetails
+                        .ifscCode ?? ""
+                    }
+                    onChange={(e) =>
+                      updatePayment(
                         "ifscCode",
                         e.target.value
                       )
-                      }
-                    />
-                  </div>
-
+                    }
+                  />
                 </div>
-              )
-            }
+
+              </div>
+            )}
           </section>
 
+          {/* Status */}
           <div className="flex gap-3 rounded-lg bg-indigo-50 px-4 py-4">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium">
@@ -446,6 +543,7 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
             </div>
           </div>
 
+          {/* Actions */}
           <div className="flex justify-end gap-3 border-t pt-6">
             <Button
               variant="outline"
@@ -458,52 +556,19 @@ function ProfilePannel({ partner, onSave, onCancel, saving = false }: ProfilePan
             <Button
               disabled={saving}
               className="bg-indigo-600 hover:bg-indigo-700"
-              onClick={() => onSave?.(form)}
+              onClick={() =>
+                onSave?.(form)
+              }
             >
               {saving
                 ? "Saving..."
-                : "Save & Continue"
-              }
+                : "Save & Continue"}
             </Button>
           </div>
 
         </CardContent>
       </Card>
     </div>
-  )
-}
-
-export default ProfilePannel
-
-
-
-
-
-function SocialInput({ id, label, icon, value, onChange, }: {
-  id: string;
-  label: string;
-  icon: React.ReactNode;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-          {icon}
-        </span>
-
-        <Input
-          id={id}
-          value={value}
-          onChange={(e) =>
-            onChange(e.target.value)
-          }
-          className="pl-9"
-        />
-      </div>
-    </div>
   );
 }
+
