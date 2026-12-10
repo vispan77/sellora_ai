@@ -4,12 +4,16 @@ import DeactivateNotice from '@/components/partner/DeactivateNotice';
 import PartnerNav, { type PartnerTab } from '@/components/partner/PartnerNav'
 import ProductPannel from '@/components/partner/ProductPannel';
 import ProfilePannel from '@/components/partner/ProfilePannel';
-import type { RootState } from '@/redux/store/store';
+import { setPartnerData } from '@/redux/slice/userSlice';
+import type { AppDispatch, RootState } from '@/redux/store/store';
 import api from '@/utils/api';
 import React, { useState } from 'react'
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'sonner';
 
 function Partner() {
+
+  const dispatch = useDispatch<AppDispatch>();
 
   const [activeTab, setActiveTab] = useState<PartnerTab>("dashboard");
   const [saving, setSaving] = useState(false);
@@ -30,13 +34,61 @@ function Partner() {
     <DeactivateNotice />
   }
 
-  const handleUpdatePartnerPrfofile = async(data: IUser) => {
-    try{
+  const handleUpdatePartnerPrfofile = async (data: IUser) => {
+    try {
       setSaving(true);
-    }catch(error){
+
+      const response = await api.patch("/auth/partner/update", {
+        name: data?.name,
+        newPartnerProfile: {
+          slug: data?.partnerProfile?.slug || "",
+          bio: data?.partnerProfile?.bio || "",
+          website: data?.partnerProfile?.website || "",
+
+          socialLinks: {
+            youtube: data?.partnerProfile?.socialLinks?.youtube || "",
+            linkedin: data?.partnerProfile?.socialLinks?.linkedin || "",
+            github: data?.partnerProfile?.socialLinks?.github || "",
+            instagram: data?.partnerProfile?.socialLinks?.instagram || "",
+          }
+        },
+        newPartnerEmail: {
+          method: data?.paymentDetails?.method || "upi",
+          upiId: data?.paymentDetails?.upiId || "",
+          accountHolderName: data?.paymentDetails?.accountHolderName || "",
+          accountNumber: data?.paymentDetails?.accountNumber || "",
+          ifscCode: data?.paymentDetails?.ifscCode || ""
+        }
+      });
+
+      if (response?.data?.success) {
+        const updatedPartner = response?.data?.data;
+        console.log("Updated partner profile:", updatedPartner);
+        dispatch(setPartnerData(updatedPartner));
+        setActiveTab("dashboard");
+      }
+
+      setSaving(false);
+
+      toast.success("Profile updated successfully");
+
+    } catch (error: any) {
+
       console.error("Error updating partner profile:", error);
+
+      setSaving(false);
+
+      if(error.response?.status === 409) {
+        toast.error(error.response?.data?.message || "This profile slug is already taken. Please choose a different one.");
+        return 
+      }
+
+      toast.error("Failed to update profile. Please try again later.");
+      
     }
   }
+
+  
 
   return (
     <div className='min-h-screen bg-slate-50'>
@@ -48,13 +100,13 @@ function Partner() {
       {
         activeTab === "dashboard" ? (<DashboardPannel />) :
           activeTab === "profile" ? (
-          <ProfilePannel 
-          partner={partner}
-          onSave={handleUpdatePartnerPrfofile}
-          onCancel={() => setActiveTab("dashboard")}
-          saving={saving}
-          />
-        ) :
+            <ProfilePannel
+              partner={partner}
+              onSave={handleUpdatePartnerPrfofile}
+              onCancel={() => setActiveTab("dashboard")}
+              saving={saving}
+            />
+          ) :
             (<ProductPannel />)
       }
 
