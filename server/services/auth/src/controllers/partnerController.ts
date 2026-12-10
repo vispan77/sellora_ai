@@ -138,12 +138,12 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
                     ?? "",
 
                 socialLinks: {
-                    youtube: newPartnerProfile?.socialLinks?.youtube.trim() ?? currentSocialLinks?.youtube ?? "",
-                    instagram: newPartnerProfile?.socialLinks?.instagram.trim() ?? currentSocialLinks?.instagram ?? "",
-                    facebook: newPartnerProfile?.socialLinks?.facebook.trim() ?? currentSocialLinks?.facebook ?? "",
-                    twitter: newPartnerProfile?.socialLinks?.twitter.trim() ?? currentSocialLinks?.twitter ?? "",
-                    linkedin: newPartnerProfile?.socialLinks?.linkedin.trim() ?? currentSocialLinks?.linkedin ?? "",
-                    github: newPartnerProfile?.socialLinks?.github.trim() ?? currentSocialLinks?.github ?? "",
+                    youtube: newPartnerProfile?.socialLinks?.youtube?.trim() ?? currentSocialLinks?.youtube ?? "",
+                    instagram: newPartnerProfile?.socialLinks?.instagram?.trim() ?? currentSocialLinks?.instagram ?? "",
+                    facebook: newPartnerProfile?.socialLinks?.facebook?.trim() ?? currentSocialLinks?.facebook ?? "",
+                    twitter: newPartnerProfile?.socialLinks?.twitter?.trim() ?? currentSocialLinks?.twitter ?? "",
+                    linkedin: newPartnerProfile?.socialLinks?.linkedin?.trim() ?? currentSocialLinks?.linkedin ?? "",
+                    github: newPartnerProfile?.socialLinks?.github?.trim() ?? currentSocialLinks?.github ?? "",
                 },
 
 
@@ -155,8 +155,8 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
             const currentPaymentDetails = partner.paymentDetails;
 
             partner.paymentDetails = {
-                method: newPaymentDetails?.method?.trim() ?? currentPaymentDetails?.method?.trim() ?? "upi",
-                upiId: newPaymentDetails?.upiId?.trim() ?? currentPaymentDetails?.upiId?.trim() ?? "",
+                method: newPaymentDetails?.method?.trim() ?? currentPaymentDetails?.method ?? "upi",
+                upiId: newPaymentDetails?.upiId?.trim() ?? currentPaymentDetails?.upiId ?? "",
                 accountHolderName: newPaymentDetails?.accountHolderName?.trim() ?? currentPaymentDetails?.accountHolderName?.trim() ?? "",
                 accountNumber: newPaymentDetails?.accountNumber?.trim() ?? currentPaymentDetails?.accountNumber?.trim() ?? "",
                 ifscCode: newPaymentDetails?.ifscCode?.trim() ?? currentPaymentDetails?.ifscCode?.trim() ?? "",
