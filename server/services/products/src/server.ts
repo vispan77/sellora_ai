@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import dbConnect from "./config/dbConnect.js";
+import productRouter from "./routes/productRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -16,6 +17,7 @@ app.get("/", (req, res) => {
 })
 
 //middlewares for the login and logout routes
+app.use("/", productRouter)
 
 
 
