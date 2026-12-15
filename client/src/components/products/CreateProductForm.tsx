@@ -1,14 +1,202 @@
-import React from 'react'
-import type { Product } from './types'
+import React, { useState } from 'react'
+import { PRODUCT_TYPES, type Product, type ProductLinkItem, type ProductStatus, type ProductType } from './types'
+import { ArrowLeft, FileText, SlidersHorizontal, UploadCloud } from 'lucide-react';
+import { Label } from '../ui/label';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 interface createProductProps {
-    onCreate: (product: Product) => void
-    onCancel: () => void
+  onCreate: (product: Product) => void
+  onCancel: () => void
 }
 
-function CreateProductForm({onCreate, onCancel}: createProductProps) {
+function CreateProductForm({ onCreate, onCancel }: createProductProps) {
+
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [type, setType] = useState<ProductType | "">("");
+  const [price, setPrice] = useState("");
+  const [links, setLinks] = useState<ProductLinkItem[]>([]);
+  const [status, setStatus] = useState<ProductStatus>("draft");
   return (
-    <div>CreateProductForm</div>
+    <div className="max-w-6xl mx-auto p-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+      {/* headers */}
+      <div className='flex items-start gap-3 mb-6'>
+        <button onClick={onCancel} className='w-9 h-9 shrink-0 rounded-md border bg-white 
+        flex items-center justify-center
+        hover:bg-slate-50 mt-0.5'
+        >
+          <ArrowLeft className='w-4 h-4 text-slate-600' />
+
+        </button>
+
+        <div>
+          <p className="text-sm text-slate-400 mb-6">
+            Products &gt; Create
+          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-90">
+            Create Product
+          </h1>
+          <p className="text-slate-500 mt-1 text-sm sm:text-base">
+            Add your digital product details to the catalog
+          </p>
+        </div>
+
+      </div>
+
+      <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
+
+        <div className='lg:col-span-2 rounded-xl border bg-white shadow-sm'>
+
+          <div className='p-4 sm:p-8 space-y-8 sm:space-y-10'>
+
+            <section className='space-y-5'>
+              <div className='flex items-center gap-2 border-b pb-3'>
+                <FileText className='h-4 w-4 text-indigo-600' />
+                <h2 className='text-lg font-semibold text-slate-900'>
+                  Basic Info
+                </h2>
+              </div>
+
+              <div className='space-y-1.5'>
+                <Label htmlFor='title'>
+                  Product Title
+                  <span className='text-red-500'>*</span>
+                </Label>
+
+                <Input
+                  id='title'
+                  value={title}
+                  onChange={(event) => setTitle(event.target?.value)}
+                  placeholder='e.g Adavnced Metrics Dashboard'
+                />
+
+              </div>
+
+              <div className='space-y-1.5'>
+                <Label htmlFor='slug'>
+                  Product Slug
+                  <span className='text-red-500'>*</span>
+                </Label>
+
+                <div className='flex items-center rounded-md  border bg-white overflow-hidden
+                focus-within:ring-1 focus-within:ring-indigo-500'
+                >
+                  <span className='pl-2 sm:pl-3 text-xs sm:text-sm text-slate-400 whitespace-nowrap
+                  bg-slate-50 self-stretch flex items-center pr-2 sm:pr-3 border-r'
+                  >
+                    sellora.ai/product/
+                  </span>
+
+                  <Input
+                    id='slug'
+                    value={slug}
+                    onChange={(event) => setSlug(event.target?.value)}
+                    placeholder='e.g Adavnced Metrics'
+                    className='border-0 focus-visible:ring-0 shaodow-none'
+                  />
+                </div>
+
+              </div>
+
+              <div className='space-y-1.5'>
+                <Label htmlFor='desc'>
+                  Product Description
+                  <span className='text-red-500'>*</span>
+                </Label>
+
+                <Textarea
+                  rows={5}
+                  id='desc'
+                  value={description}
+                  onChange={(event) => setDescription(event.target?.value)}
+                  placeholder='Briefly describe the product...'
+                />
+              </div>
+
+            </section>
+
+            <section className='space-y-5'>
+
+              <div className='flex items-center gap-2 border-b pb-3'>
+                <SlidersHorizontal className='h-4 w-4 text-indigo-600' />
+                <h2 className='text-lg font-semibold text-slate-900'>
+                  Product Details
+                </h2>
+              </div>
+
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
+                <div className='space-y-1.5'>
+                  <Label>
+                    Category
+                    <span className='text-red-500'>*</span>
+                  </Label>
+
+                  <Select value={type} onValueChange={(value) => setType(value as ProductType)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Category" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {
+                        PRODUCT_TYPES.map((type) => (
+                          <SelectItem key={type?.value} value={type?.value}>
+                            {type?.label}
+                          </SelectItem>
+                        ))
+                      }
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className='space-y-1.5'>
+                  <Label htmlFor='price'>
+                    Price (INR)
+                    <span className='text-red-500'>*</span>
+                  </Label>
+
+                  <div className='flex items-center rounded-md  border bg-white overflow-hidden
+                    focus-within:ring-1 focus-within:ring-indigo-500'
+                  >
+                    <span className='pl-3 pr-2 text-sm text-slate-400'>
+                      ₹
+                    </span>
+
+                    <Input
+                      id='price'
+                      type='number'
+                      step="1"
+                      placeholder='299'
+                      value={price}
+                      onChange={(event) => setPrice(event.target?.value)}
+                      className='border-0 focus-visible:ring-0 shadow-none pl-0'
+                    />
+                  </div>
+
+                </div>
+              </div>
+
+              <div className='rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3.5 flex gap-3'>
+                    <UploadCloud className='w-4 h-4 text-indigo-600 shrink-0 mt-0.5'/>
+                    <div className='text-sm'></div>
+              </div>
+            </section>
+
+          </div>
+
+          <div></div>
+
+
+        </div>
+
+
+        <div></div>
+
+      </div>
+    </div>
   )
 }
 
