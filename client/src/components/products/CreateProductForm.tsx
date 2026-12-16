@@ -5,6 +5,8 @@ import { Label } from '../ui/label';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import ProductLinksEditor from './ProductLinksEditor';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 interface createProductProps {
   onCreate: (product: Product) => void
@@ -180,9 +182,51 @@ function CreateProductForm({ onCreate, onCancel }: createProductProps) {
               </div>
 
               <div className='rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-3.5 flex gap-3'>
-                    <UploadCloud className='w-4 h-4 text-indigo-600 shrink-0 mt-0.5'/>
-                    <div className='text-sm'></div>
+                <UploadCloud className='w-4 h-4 text-indigo-600 shrink-0 mt-0.5' />
+                <div className='text-sm'>
+                  <p className='font-medium text-slate-900'>
+                    Where do i host my product files
+                  </p>
+                  <p className="text-slate-500 mt-0.5">
+                    Upload your product (files, folders, source code, etc.) to Google Drive, set
+                    sharing to
+                    <span className="font-medium text-slate-700">
+                      &quot;Anyone with the link&quot;
+                    </span>,
+                    then paste that link below — e.g. title it &quot;Download&quot; and add the Drive URL as
+                    a Product Link.
+                  </p>
+                </div>
               </div>
+
+              <ProductLinksEditor links={links} onChange={setLinks} />
+
+            </section>
+
+            <section className='space-y-3'>
+              <h2 className="text-lg font-semibold text-slate-900 border-b pb-3">
+                Status
+              </h2>
+
+              <RadioGroup
+                value={status}
+                onValueChange={(value) => setStatus(value as ProductStatus)}
+                className="flex items-center gap-6"
+              >
+                <div className='flex items-center gap-2'>
+                  <RadioGroupItem value="draft" id="draft" />
+                  <Label htmlFor='draft' className='font-normal cursor-pointer'>
+                    Draft
+                  </Label>
+                </div>
+
+                <div className='flex items-center gap-2'>
+                  <RadioGroupItem value="published" id="published" />
+                  <Label htmlFor='published' className='font-normal cursor-pointer'>
+                    Published
+                  </Label>
+                </div>
+              </RadioGroup>
             </section>
 
           </div>
