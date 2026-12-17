@@ -4,11 +4,14 @@ import EditProductForm from '../products/EditProductForm';
 import ProductList from '../products/ProductList'
 import { useState } from 'react';
 import type { Product } from '../products/types';
+import api from '@/utils/api';
+import { toast } from 'sonner';
 
 type view = "list" | "create" | "edit"
 
 function ProductPannel() {
   const [view, setView] = useState<view>("list");
+  const [creating, setCreating] = useState(false);
 
   const goToList = () => {
     setView("list");
@@ -16,9 +19,16 @@ function ProductPannel() {
 
   const handleCreateProduct = async(product: Product) => {
     try{
+      setCreating(true);
+      
+      const response = await api.post("/product/create", product);
 
+      console.log(response?.data?.data);
+
+      toast.success("Product is Created Successfully")
     }catch(error){
       console.log(error);
+      toast.error("Failed to create order")
     }
   }
 
@@ -38,6 +48,7 @@ function ProductPannel() {
           <CreateProductForm 
           onCreate={handleCreateProduct}
           onCancel={goToList}
+          loading={creating}
           />
         )
       }

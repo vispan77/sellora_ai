@@ -7,13 +7,17 @@ import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import ProductLinksEditor from './ProductLinksEditor';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { Button } from '../ui/button';
+import { toast } from 'sonner';
+import ProductPreviewCard from './ProductPreviewCard';
 
 interface createProductProps {
   onCreate: (product: Product) => void
   onCancel: () => void
+  loading: boolean
 }
 
-function CreateProductForm({ onCreate, onCancel }: createProductProps) {
+function CreateProductForm({ onCreate, onCancel, loading }: createProductProps) {
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -22,6 +26,26 @@ function CreateProductForm({ onCreate, onCancel }: createProductProps) {
   const [price, setPrice] = useState("");
   const [links, setLinks] = useState<ProductLinkItem[]>([]);
   const [status, setStatus] = useState<ProductStatus>("draft");
+
+  const handleSubmit = () => {
+    if (!title || !slug || !description || !type || !price) {
+      toast.error("Please fill all required fields.");
+      return;
+    }
+
+    // No _id here — the backend creates it when the product is saved.
+    onCreate({
+      title,
+      slug,
+      description,
+      type,
+      price: Number(price),
+      links,
+      status,
+    });
+  };
+
+
   return (
     <div className="max-w-6xl mx-auto p-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
@@ -231,13 +255,36 @@ function CreateProductForm({ onCreate, onCancel }: createProductProps) {
 
           </div>
 
-          <div></div>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 
+           border-t px-4 sm:px-8 py-5 bg-slate-50 rounded-b-xl"
+          >
+            <Button disabled={loading} variant="outline" onClick={onCancel} className="w-full sm:w-auto">
+              Cancel
+            </Button>
+            <Button disabled={loading}
+              className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto"
+              onClick={handleSubmit}
+            >
+              {
+                loading ? "Creating..." : "Create Product"
+              }
+            </Button>
+
+          </div>
 
 
         </div>
 
+        <div>
+          <ProductPreviewCard
+            title={title}
+            price={Number(price) | 0}
+            description={description}
+            type={type}
+            status={status}
 
-        <div></div>
+          />
+        </div>
 
       </div>
     </div>
