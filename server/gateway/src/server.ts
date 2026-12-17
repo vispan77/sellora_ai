@@ -34,7 +34,7 @@ app.get("/api/me", isAuth, getCurrentUser)
 
 //midleware that transfer the request from the gateway to the perticular microservices
 app.use("/api/auth", proxy(process.env.AUTH_SERVICE_URL as string));
-app.use("/api/product", isAuth, proxyWithHeaders(process.env.PRODUCTS_SERVICE_URL as string));
+app.use("/api/product", isAuth, proxyWithHeaders(process.env.PRODUCT_SERVICE_URL as string));
 
 app.listen(port, () => {
     console.log(`Gateway running on port ${port}`);
