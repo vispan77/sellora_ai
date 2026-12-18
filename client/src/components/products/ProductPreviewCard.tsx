@@ -1,6 +1,7 @@
 import React from 'react'
 import type { ProductStatus, ProductType } from './types'
 import { Badge } from '../ui/badge';
+import { CategoryThumbnail, PRODUCT_TYPE_META } from './ProductMetaType';
 
 interface PreviewProps {
     title: string;
@@ -11,6 +12,9 @@ interface PreviewProps {
 }
 
 function ProductPreviewCard({ title, price, description, type, status }: PreviewProps) {
+
+    const meta = type ? PRODUCT_TYPE_META[type] : null;
+
     return (
         <div className="lg:sticky lg:top-6 rounded-xl border bg-white shadow-sm overflow-hidden">
             <div className="h-28 sm:h-32 bg-slate-50 flex items-center justify-center overflow-hidden">
