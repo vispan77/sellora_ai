@@ -72,7 +72,7 @@ const getAllPartnerProducts = async (req: Request, res: Response) => {
             partnerId: partnerId
         })
 
-        await redis.set(`products: ${partnerId}`, JSON.stringify(products), "EX", "2 * 60 * 60");
+        await redis.set(`products: ${partnerId}`, JSON.stringify(products), "EX", 2 * 60 * 60);
 
 
         return successResponse(res, 200, true, "Products fetched successfully", products);
