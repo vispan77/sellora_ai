@@ -38,7 +38,9 @@ const createProduct = async (req: Request, res: Response) => {
             price,
             links,
             status: status || "draft"
-        })
+        });
+
+        await redis.del(`products: ${partnerId}`);
 
         return successResponse(res, 201, true, "Product created successfully", product)
 
