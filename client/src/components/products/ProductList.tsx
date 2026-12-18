@@ -7,9 +7,10 @@ interface ProductListProps {
     onCreateClick: () => void
     onEditClick: (product: Product) => void
     onDeleteClick: (product: Product) => void
+    products: Product[]
 }
 
-function ProductList({ onCreateClick, onEditClick, onDeleteClick }: ProductListProps) {
+function ProductList({ onCreateClick, onEditClick, onDeleteClick, products}: ProductListProps) {
     return (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
