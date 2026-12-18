@@ -1,6 +1,7 @@
 import { errorResponse, successResponse } from "../../../../shared/src/utils/helperFunction.js"
 import { Request, Response } from "express";
 import Product from "../models/products.js";
+import redis from "../../../../shared/src/redis/redis.js"
 
 
 
@@ -50,6 +51,107 @@ const createProduct = async (req: Request, res: Response) => {
     }
 }
 
+
+const getAllPartnerProducts = async (req: Request, res: Response) => {
+    try {
+        const partnerId = req.headers["x-user-id"] as string;
+
+        if (!partnerId) {
+            return errorResponse(res, 401, false, "Unauthorized")
+        }
+
+        const chachedProducts = await redis.get(`products: ${partnerId}`);
+
+        if (chachedProducts) {
+            const parsedProducts = JSON.parse(chachedProducts);
+            return successResponse(res, 200, true, "Products fetched successfully from redis", parsedProducts);
+        }
+
+
+        const products = await Product.find({
+            partnerId: partnerId
+        })
+
+        await redis.set(`products: ${partnerId}`, JSON.stringify(products), "EX", "2 * 60 * 60");
+
+
+        return successResponse(res, 200, true, "Products fetched successfully", products);
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to fetched partner product ${error}`)
+    }
+}
+
+const updateProduct = async (req: Request, res: Response) => {
+    try {
+        const partnerId = req.headers["x-user-id"] as string;
+
+        if (!partnerId) {
+            return errorResponse(res, 401, false, "Unauthorized")
+        }
+
+        const { productId } = req.params || {};
+
+        const product = await Product.findOne({
+            _id: productId,
+            partnerId: partnerId
+        })
+
+        if (!product) {
+            return errorResponse(res, 404, false, "Product not found")
+        }
+
+        const { title, description, type, price, status, links } = req.body || {};
+
+        product.title = title ?? product.title;
+        product.description = description ?? product.description;
+        product.type = type ?? product.type;
+        product.price = price ?? product.price;
+        product.status = status ?? product.status;
+        product.links = links ?? product.links;
+
+        await product.save();
+
+        await redis.del(`products: ${partnerId}`);
+
+        return successResponse(res, 200, true, "Product updated successfully", product);
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to update product ${error}`)
+    }
+}
+
+const deleteProduct = async (req: Request, res: Response) => {
+    try {
+        const partnerId = req.headers["x-user-id"] as string;
+
+        if (!partnerId) {
+            return errorResponse(res, 401, false, "Unauthorized")
+        }
+
+        const { productId } = req.params || {};
+
+        const product = await Product.findOneAndDelete({
+            _id: productId,
+            partnerId: partnerId
+        })
+
+        if (!product) {
+            return errorResponse(res, 404, false, "Product not found")
+        }
+
+        await redis.del(`products: ${partnerId}`);
+
+        return successResponse(res, 200, true, "Product deleted successfully");
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to delete product ${error}`)
+    }
+}
+
 export {
-    createProduct
+    createProduct,
+    getAllPartnerProducts,
+    updateProduct,
+    deleteProduct
 }

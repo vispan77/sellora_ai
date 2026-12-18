@@ -3,11 +3,14 @@ const productRouter = express.Router();
 
 
 //import the cpntroller
-import { createProduct } from "../controllers/productControllers.js"
+import { createProduct, deleteProduct, getAllPartnerProducts, updateProduct } from "../controllers/productControllers.js"
 
 
 //mount
-productRouter.post("/create", createProduct)
+productRouter.post("/create", createProduct);
+productRouter.get("/all", getAllPartnerProducts);
+productRouter.patch("/update/:productId", updateProduct);
+productRouter.delete("/delete/:productId", deleteProduct);
 
 
 //expor 
