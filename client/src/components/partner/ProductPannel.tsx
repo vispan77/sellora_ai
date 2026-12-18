@@ -17,18 +17,24 @@ function ProductPannel() {
     setView("list");
   }
 
-  const handleCreateProduct = async(product: Product) => {
-    try{
+  const handleCreateProduct = async (product: Product) => {
+    try {
       setCreating(true);
-      
+
       const response = await api.post("/product/create", product);
 
       console.log(response?.data?.data);
 
-      toast.success("Product is Created Successfully")
-    }catch(error){
+      goToList();
+
+      toast.success("Product is Created Successfully");
+
+      setCreating(false);
+
+    } catch (error) {
       console.log(error);
-      toast.error("Failed to create order")
+      toast.error("Failed to create order");
+      setCreating(false);
     }
   }
 
@@ -45,10 +51,10 @@ function ProductPannel() {
     <div className='min-h-screen bg-slate-50'>
       {
         view === "create" && (
-          <CreateProductForm 
-          onCreate={handleCreateProduct}
-          onCancel={goToList}
-          loading={creating}
+          <CreateProductForm
+            onCreate={handleCreateProduct}
+            onCancel={goToList}
+            loading={creating}
           />
         )
       }

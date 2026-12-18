@@ -59,6 +59,13 @@ export const PRODUCT_TYPE_META: Record<ProductType, ProductTypeMeta> = {
         className: "bg-indigo-50 text-indigo-600",
         thumbnail: softwareThumb,
     },
+    OTT: {
+        label: "OTT",
+        icon: AppWindow,
+        className: "bg-indigo-50 text-indigo-600",
+        thumbnail: softwareThumb,
+    },
+
     other: {
         label: "Other",
         icon: Package,
@@ -66,3 +73,52 @@ export const PRODUCT_TYPE_META: Record<ProductType, ProductTypeMeta> = {
         thumbnail: otherThumb,
     },
 };
+
+
+const SIZE_CLASSES = {
+    sm: { box: "h-9 w-9 rounded-md", icon: "h-4 w-4" },
+    md: { box: "h-11 w-11 rounded-lg", icon: "h-5 w-5" },
+    lg: { box: "h-16 w-16 rounded-xl", icon: "h-7 w-7" },
+    xl: { box: "h-28 w-28 sm:h-32 sm:w-32 rounded-3xl", icon: "h-10 w-10" },
+};
+
+
+interface CategoryIconProps {
+    type: ProductType;
+    size?: keyof typeof SIZE_CLASSES;
+    showIconBadge: boolean;
+    className?: string;
+    fill: boolean
+}
+
+
+export function CategoryThumbnail({
+    type,
+    size = "md",
+    showIconBadge = false,
+    className = "",
+    fill = false,
+}: CategoryIconProps) {
+    const meta = PRODUCT_TYPE_META[type] ?? PRODUCT_TYPE_META.other;
+    const Icon = meta.icon;
+    const sizing = SIZE_CLASSES[size];
+    const boxSizing = fill ? "h-full w-full" : `${sizing.box} shrink-0`;
+
+    return (
+        <div className={`relative overflow-hidden ${meta.className} ${boxSizing} ${className}`}>
+            <img
+                src={meta.thumbnail}
+                alt={meta.label}
+                className="h-full w-full object-cover"
+                onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = "none";
+                }}
+            />
+            {showIconBadge && (
+                <div className="absolute bottom-3 right-3 h-9 w-9 rounded-full bg-white shadow flex items-center justify-center border">
+                    <Icon className="h-4 w-4 text-slate-600" />
+                </div>
+            )}
+        </div>
+    );
+}
