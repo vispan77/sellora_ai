@@ -8,6 +8,7 @@ import api from '@/utils/api';
 import { toast } from 'sonner';
 import type { RootState } from '@/redux/store/store';
 import { useSelector } from 'react-redux';
+import ProfileCompleteNote from '../products/ProfileCompleteNote';
 
 type view = "list" | "create" | "edit"
 
@@ -16,10 +17,58 @@ function ProductPannel() {
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
   const { partner } = useSelector((state: RootState) => state.user);
 
-  console.log("partner detaild in the productPannnel", partner)
+  const isProfileComplete = () => {
+    if (!partner) {
+      return false
+    }
+
+    if (!partner.name?.trim()) {
+      return false
+    }
+
+    if (!partner.partnerProfile?.slug?.trim()) {
+      return false
+    }
+
+    if (!partner.partnerProfile?.bio?.trim()) {
+      return false
+    }
+
+    const payment = partner?.paymentDetails;
+
+    if (!payment) {
+      return false;
+    }
+
+    if (!payment?.accountHolderName?.trim()) {
+      return false;
+    }
+
+    if (payment?.method === "upi") {
+      if (!payment?.upiId?.trim()) {
+        return false;
+      }
+    }
+
+    if (payment?.method === "bank") {
+      if (!payment?.accountNumber?.trim()) {
+        return false;
+      }
+    }
+
+    if (!payment?.ifscCode?.trim()) {
+      return false;
+    }
+
+    return true;
+
+  }
+
+  const profileComplete = isProfileComplete();
 
   const fetchAllPartnerProducts = async () => {
     try {
@@ -71,8 +120,13 @@ function ProductPannel() {
     }
   }
 
-  const handleEditProduct = async () => {
-    alert("Edit")
+  const handleEditClick = async (product: Product) => {
+    setSelectedProduct(product);
+    setView("edit");
+  }
+
+  const handleEditProduct = async (updatedProduct: Product) => {
+
   }
 
 
@@ -94,6 +148,12 @@ function ProductPannel() {
     )
   }
 
+  if (!profileComplete) {
+    return (
+      <ProfileCompleteNote />
+    )
+  }
+
   return (
     <div className='min-h-screen bg-slate-50'>
       {
@@ -111,7 +171,7 @@ function ProductPannel() {
           <ProductList
             products={products}
             onCreateClick={() => setView("create")}
-            onEditClick={handleEditProduct}
+            onEditClick={handleEditClick}
             onDeleteClick={handleDeleteProduct}
           />
         )
@@ -119,7 +179,14 @@ function ProductPannel() {
 
       {
         view === "edit" && (
-          <EditProductForm />
+          selectedProduct && (
+            <EditProductForm
+              product={setSelectedProduct}
+              onSave={handleEditProduct}
+              onCancel={goToList}
+              onDelete={handleDeleteProduct}
+            />
+          )
         )
       }
 
