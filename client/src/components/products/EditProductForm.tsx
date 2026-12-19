@@ -1,8 +1,19 @@
 import React from 'react'
+import type { Product } from './types'
 
-function EditProductForm() {
+
+interface EditProductFormProps {
+  product: Product;
+  onSave: (product: Product) => void;
+  onDelete: (product: Product) => void;
+  onCancel: () => void;
+}
+
+function EditProductForm({ product, onSave, onDelete, onCancel }: EditProductFormProps) {
   return (
-    <div>EditProductForm</div>
+    <div>
+
+    </div>
   )
 }
 
