@@ -15,6 +15,7 @@ type view = "list" | "create" | "edit"
 function ProductPannel() {
   const [view, setView] = useState<view>("list");
   const [creating, setCreating] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
@@ -126,12 +127,50 @@ function ProductPannel() {
   }
 
   const handleEditProduct = async (updatedProduct: Product) => {
+    try {
+      setUpdating(true);
 
+      const response = await api.put(`/product/update/${updatedProduct._id}`, updatedProduct);
+
+      if (response?.data?.success) {
+        const updatedProduct = response?.data?.data;
+
+        setProducts((previousProducts) => previousProducts.map((product) =>
+          product._id === updatedProduct._id ? updatedProduct : product));
+
+        goToList();
+      }
+
+      toast.success("Product is Updated Successfully");
+
+      setUpdating(false);
+
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to update product");
+      setUpdating(false);
+    }
   }
 
 
-  const handleDeleteProduct = async () => {
-    alert("delete");
+  const handleDeleteProduct = async (product: Product) => {
+    const confirmedDelete = window.confirm(`Delete "${product.title}"? This action cannot be undone.`);
+    if (!confirmedDelete) {
+      return;
+    }
+    try {
+      const response = await api.delete(`/product/delete/${product._id}`);
+
+      if (response?.data?.success) {
+        setProducts((previousProducts) => previousProducts.filter((p) => p._id !== product._id));
+        goToList();
+      }
+
+      toast.success("Product is Deleted Successfully");
+      
+    } catch (error) {
+      toast.error("Failed to delete product");
+    }
   }
 
   useEffect(() => {
@@ -181,10 +220,11 @@ function ProductPannel() {
         view === "edit" && (
           selectedProduct && (
             <EditProductForm
-              product={setSelectedProduct}
+              product={selectedProduct}
               onSave={handleEditProduct}
               onCancel={goToList}
               onDelete={handleDeleteProduct}
+              loading={updating}
             />
           )
         )
