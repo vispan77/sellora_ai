@@ -130,7 +130,7 @@ function ProductPannel() {
     try {
       setUpdating(true);
 
-      const response = await api.put(`/product/update/${updatedProduct._id}`, updatedProduct);
+      const response = await api.patch(`/product/update/${updatedProduct._id}`, updatedProduct);
 
       if (response?.data?.success) {
         const updatedProduct = response?.data?.data;
