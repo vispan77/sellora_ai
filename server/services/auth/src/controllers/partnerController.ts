@@ -181,7 +181,7 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
         return successResponse(res, 200, true, "Partner profile updated successfully", updatedPartner);
 
     } catch (error: any) {
-        if(error.code === 11000) {
+        if (error.code === 11000) {
             return errorResponse(res, 409, false, "This Profile slug is already taken");
         }
         return errorResponse(res, 500, false, `Failed to update partner profile ${error}`);
@@ -189,10 +189,35 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
 };
 
 
+const getAllPublicPartner = async (res: Request, res: Response) => {
+    try {
+
+        const cachedPartners = await redis.get("public: partners");
+
+        if (cachedPartners) {
+            const partners = JSON.parse(cachedPartners);
+            return successResponse(res, 200, true, "Public partners fetched successfully from redis", partners);
+        }
+        
+        const partners = await User.find({
+            role: "partner",
+            "partnerProfile.slug": { $exists: true, $ne: "" }
+        })
+
+        await redis.set("public: partners", JSON.stringify(partners), "EX", 1 * 60 * 60);
+
+        return successResponse(res, 200, true, "Public partners fetched successfully from mongoDb", partners);
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to fetch public partners ${error}`);
+    }
+}
+
+
 
 
 
 export {
-    getPartner, 
-    updatePartnerProfile
+    getPartner,
+    updatePartnerProfile,
+    getAllPublicPartner
 }
