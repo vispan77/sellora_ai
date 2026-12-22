@@ -42,6 +42,10 @@ const createProduct = async (req: Request, res: Response) => {
 
         await redis.del(`products: ${partnerId}`);
 
+        if (product.status === "published") {
+            await redis.del(`public: products`);
+        }
+
         return successResponse(res, 201, true, "Product created successfully", product)
 
 
@@ -116,6 +120,10 @@ const updateProduct = async (req: Request, res: Response) => {
 
         await redis.del(`products: ${partnerId}`);
 
+        if (product.status === "published") {
+            await redis.del(`public: products`);
+        }
+
         return successResponse(res, 200, true, "Product updated successfully", product);
 
     } catch (error) {
@@ -143,6 +151,9 @@ const deleteProduct = async (req: Request, res: Response) => {
         }
 
         await redis.del(`products: ${partnerId}`);
+
+        await redis.del(`public: products`);
+
 
         return successResponse(res, 200, true, "Product deleted successfully");
 

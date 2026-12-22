@@ -178,6 +178,8 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
 
         await redis.set(`partner:${partner._id}`, JSON.stringify(updatedPartner));
 
+        await redis.del("public: partners");
+
         return successResponse(res, 200, true, "Partner profile updated successfully", updatedPartner);
 
     } catch (error: any) {
