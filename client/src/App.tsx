@@ -7,6 +7,8 @@ import Admin from './pages/Admin';
 import Partner from './pages/Partner';
 import { Toaster } from './components/ui/sonner';
 import useGetAllPublicData from './hooks/useGetAllPublicData';
+import PublicPartner from './pages/PublicPartner';
+import PublicProduct from './pages/PublicProduct';
 
 
 interface ISocialLinks {
@@ -43,7 +45,7 @@ export interface IUser {
   paymentDetails: IPaymentDetails,
   totalSales: number,
   totalRevenue: number,
-  isActice: boolean,
+  isActive: boolean,
   createdAt: Date,
   updatedAt: Date
 
@@ -76,14 +78,17 @@ function App() {
   return (
     <div>
 
-      <Toaster/>
-      
+      <Toaster />
+
       <Routes>
         <Route path="/" element={user?.role === "admin" ? (<Navigate to="/admin" replace />) : (<Home />)} />
         <Route path="/admin" element={user?.role === "admin" ? (<Admin />) : (<Navigate to="/" replace />)} />
         <Route path="/partner" element={user?.role === "partner" ? (<Partner />) :
           user?.role === "admin" ? (<Navigate to="/admin" replace />) :
-            (<Navigate to="/" replace />)} />
+            (<Navigate to="/" replace />)}
+        />
+        <Route path="/partner/:slug" element={<PublicPartner />} />
+        <Route path="/product/:slug" element={<PublicProduct />} />
       </Routes>
     </div>
   )

@@ -4,6 +4,7 @@ import DeactivateNotice from '@/components/partner/DeactivateNotice';
 import PartnerNav, { type PartnerTab } from '@/components/partner/PartnerNav'
 import ProductPannel from '@/components/partner/ProductPannel';
 import ProfilePannel from '@/components/partner/ProfilePannel';
+import useGetCurrentUser from '@/hooks/useGetCurrentUser';
 import { setPartnerData } from '@/redux/slice/userSlice';
 import type { AppDispatch, RootState } from '@/redux/store/store';
 import api from '@/utils/api';
@@ -12,6 +13,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'sonner';
 
 function Partner() {
+
+  useGetCurrentUser();
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -78,17 +81,17 @@ function Partner() {
 
       setSaving(false);
 
-      if(error.response?.status === 409) {
+      if (error.response?.status === 409) {
         toast.error(error.response?.data?.message || "This profile slug is already taken. Please choose a different one.");
-        return 
+        return
       }
 
       toast.error("Failed to update profile. Please try again later.");
-      
+
     }
   }
 
-  
+
 
   return (
     <div className='min-h-screen bg-slate-50'>
