@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import userSlice from "../slice/userSlice";
+import publicSlice from "../slice/publicSlice";
 
 const store = configureStore({
     reducer: {
-        user: userSlice
+        user: userSlice,
+        public: publicSlice
     }
 })
 
