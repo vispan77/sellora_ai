@@ -20,6 +20,7 @@ import { FaGithub } from "react-icons/fa";
 
 import type { IUser } from "@/App";
 import SocialInput from "../SocialInput";
+import { useNavigate } from "react-router-dom";
 
 interface ProfilePanelProps {
   partner: IUser;
@@ -33,6 +34,8 @@ const BIO_MAX_LENGTH = 500;
 function ProfilePanel({ partner, onSave, onCancel, saving = false, }: ProfilePanelProps) {
 
   const [form, setForm] = useState<IUser>(partner);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     setForm(partner);
@@ -127,12 +130,12 @@ function ProfilePanel({ partner, onSave, onCancel, saving = false, }: ProfilePan
         {partner.partnerProfile?.slug && (
           <Button
             variant="outline"
-            onClick={() =>
-              window.open(
-                `/profile/${partner.partnerProfile?.slug}`,
-                "_blank",
-                "noopener,noreferrer"
-              )
+            onClick={() => navigate(`/profile/${partner.partnerProfile?.slug}`)
+              // window.open(
+              //   `/profile/${partner.partnerProfile?.slug}`,
+              //   "_blank",
+              //   "noopener,noreferrer"
+              // )
             }
             className="shrink-0"
           >
