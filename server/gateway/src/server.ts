@@ -36,6 +36,10 @@ app.get("/api/me", isAuth, getCurrentUser)
 app.use("/api/auth", proxy(process.env.AUTH_SERVICE_URL as string));
 app.use("/api/product", isAuth, proxyWithHeaders(process.env.PRODUCT_SERVICE_URL as string));
 
+
+//middleware for the public routes that does not require authentication
+app.use("/api/public-products", proxy(process.env.PRODUCT_SERVICE_URL as string));
+
 app.listen(port, () => {
     console.log(`Gateway running on port ${port}`);
 })

@@ -151,9 +151,34 @@ const deleteProduct = async (req: Request, res: Response) => {
     }
 }
 
+
+
+const getAllPublicProducts = async (req: Request, res: Response) => {
+    try {
+
+        const cachedProducts = await redis.get(`public: products`);
+
+        if (cachedProducts) {
+            const parsedProducts = JSON.parse(cachedProducts);
+            return successResponse(res, 200, true, "Public products fetched successfully from redis", parsedProducts);
+        }
+
+        const products = await Product.find({
+            status: "published"
+        }).sort({ createdAt: -1 });
+
+        await redis.set(`public: products`, JSON.stringify(products), "EX", 1 * 60 * 60);
+
+        return successResponse(res, 200, true, "Public products fetched successfully from mongoDB", products);
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to fetch public products ${error}`)
+    }
+}
+
 export {
     createProduct,
     getAllPartnerProducts,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    getAllPublicProducts
 }

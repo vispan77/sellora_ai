@@ -189,7 +189,7 @@ const updatePartnerProfile = async (req: Request, res: Response) => {
 };
 
 
-const getAllPublicPartner = async (res: Request, res: Response) => {
+const getAllPublicPartner = async (req: Request, res: Response) => {
     try {
 
         const cachedPartners = await redis.get("public: partners");
@@ -198,7 +198,7 @@ const getAllPublicPartner = async (res: Request, res: Response) => {
             const partners = JSON.parse(cachedPartners);
             return successResponse(res, 200, true, "Public partners fetched successfully from redis", partners);
         }
-        
+
         const partners = await User.find({
             role: "partner",
             "partnerProfile.slug": { $exists: true, $ne: "" }
