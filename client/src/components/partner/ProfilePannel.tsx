@@ -130,7 +130,7 @@ function ProfilePanel({ partner, onSave, onCancel, saving = false, }: ProfilePan
         {partner.partnerProfile?.slug && (
           <Button
             variant="outline"
-            onClick={() => navigate(`/profile/${partner.partnerProfile?.slug}`)
+            onClick={() => navigate(`/partner/${partner.partnerProfile?.slug}`)
               // window.open(
               //   `/profile/${partner.partnerProfile?.slug}`,
               //   "_blank",
