@@ -2,16 +2,27 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import useGetAllPublicData from '@/hooks/useGetAllPublicData';
 import type { RootState } from '@/redux/store/store';
-import { AlertTriangle, ShoppingCart, Sparkles } from 'lucide-react';
-import React from 'react'
+import { AlertTriangle, ExternalLink, InfinityIcon, Link2, Lock, ShieldCheck, ShoppingCart, Sparkles, Star } from 'lucide-react';
+import React, { useState } from 'react'
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import logo from "../assets/logo.png"
-import { CategoryThumbnail, PRODUCT_TYPE_META } from '@/components/products/ProductMetaType';
+import { CategoryIcon, CategoryThumbnail, PRODUCT_TYPE_META } from '@/components/products/ProductMetaType';
 import { Badge } from '@/components/ui/badge';
+import type { ProductLinkItem } from '@/components/products/types';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 function PublicProduct() {
   useGetAllPublicData();
+
+  const [purchasedLinks, setPurchasedLinks] = useState<ProductLinkItem[] | null>(null);
+  const [isBuyOpen, setIsBuyOpen] = useState<boolean>(false);
+
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false)
 
   const navigate = useNavigate();
 
@@ -59,6 +70,19 @@ function PublicProduct() {
   }
 
   const typeMeta = PRODUCT_TYPE_META[product.type];
+
+  const handlePay = () => {
+    setIsProcessing(true)
+    try {
+      setPurchasedLinks(product?.links);
+
+      setIsProcessing(false);
+      setIsBuyOpen(false);
+    } catch (error) {
+      console.log(error);
+      setIsProcessing(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -137,10 +161,220 @@ function PublicProduct() {
             </p>
           </div>
 
+          <div className="rounded-2xl border bg-white p-6 sm:p-8">
+            <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2 mb-4">
+              <Link2 className="h-4 w-4 text-indigo-600" />
+              Included Resources
+            </h2>
+
+            {
+              purchasedLinks && (
+                <div className="mb-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <p>
+                    Your payment is successful. Download all purchased resources below.
+                    Keep this page open until your downloads are complete.
+                  </p>
+                </div>
+              )
+            }
+
+            <div className="space-y-3">
+              {
+                (product?.links ?? []).map((link, index) => {
+                  const unlocked = purchasedLinks?.[index];
+
+                  return (
+                    <div key={index}
+                      className="flex flex-col sm:flex-row sm:items-center 
+                      sm:justify-between gap-3 sm:gap-4 rounded-lg border bg-slate-50 px-4 py-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 shrink-0 rounded-md bg-white border flex items-center justify-center text-slate-400">
+                          {unlocked ? (
+                            <ExternalLink className="h-4 w-4 text-indigo-600" />
+                          ) : (
+                            <Link2 className="h-4 w-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-900">{link.title}</p>
+                          {!unlocked && (
+                            <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                              <Lock className="h-3 w-3" />
+                              Purchase this product to access resources
+                            </p>
+                          )}
+
+                        </div>
+                      </div>
+
+                      {
+                        unlocked ? (
+                          <Button
+                            // onClick={() => handleDownload(unlocked.url)}
+                          >
+                            Download
+                          </Button>
+                        ) : (
+                          <Button size="sm" disabled className="shrink-0 w-full sm:w-auto">
+                            Download
+                          </Button>
+                        )
+                      }
+                    </div>
+                  )
+                })
+              }
+
+              {
+                (!product.links || product.links.length === 0) && (
+                  <p className="text-sm text-slate-400">No resources listed for this product.</p>
+                )
+              }
+            </div>
+
+          </div>
+
 
         </div>
 
+        <div className="space-y-4 sm:space-y-6">
+          <div className="rounded-2xl border bg-white p-5 sm:p-6 text-center">
+            <div className="h-16 w-16 mx-auto rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xl font-semibold">
+              {/* {creator?.name ? creator.name.charAt(0).toUpperCase() : <User className="h-7 w-7" />} */}
+              {creator?.name && creator.name.charAt(0).toUpperCase() }
+            </div>
+
+            <h3 className="font-semibold text-slate-900 mt-3">
+              {creator?.name ?? "Creator"}
+            </h3>
+
+            <p className="text-xs font-medium text-slate-400 tracking-wide uppercase mt-0.5">
+              Creator
+            </p>
+
+            {
+              creator?.partnerProfile?.bio && (
+                <div className="mt-4 rounded-md bg-slate-50 px-3 py-2 text-sm italic text-slate-500">
+                  &quot;{creator?.partnerProfile?.bio}&quot;
+                </div>
+              )
+            }
+
+            <Button
+              variant="outline"
+              className="w-full mt-4"
+              disabled={!creator}
+              onClick={() => creator && navigate(`/partner/${creator?.partnerProfile?.slug}`)}
+            >
+              View Profile
+            </Button>
+
+          </div>
+
+          <div className="rounded-2xl border bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-3 text-sm text-slate-700">
+              <Star className="h-4 w-4 text-indigo-600" />
+              High Quality Content
+            </div>
+            <div className="flex items-center gap-3 text-sm text-slate-700">
+              <InfinityIcon className="h-4 w-4 text-indigo-600" />
+              Lifetime Access
+            </div>
+            <div className="flex items-center gap-3 text-sm text-slate-700">
+              <ShieldCheck className="h-4 w-4 text-indigo-600" />
+              Secure Checkout
+            </div>
+          </div>
+        </div>
+
       </div>
+
+      <Dialog open={isBuyOpen} onOpenChange={setIsBuyOpen}>
+        <DialogContent className="overflow-hidden p-0 w-[92vw] sm:w-full rounded-xl">
+
+          <div className="bg-gradient-to-br from-indigo-600 to-indigo-500 px-5 sm:px-6 py-5 sm:py-6 text-white">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-white/15 
+                flex items-center justify-center shrink-0"
+              >
+                <CategoryIcon type={product.type} size="sm" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold truncate">{product.title}</p>
+                <p className="text-indigo-100 text-sm">₹{product.price}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-5 sm:px-6 pt-5">
+            <DialogHeader>
+              <DialogTitle>Complete your purchase</DialogTitle>
+              <DialogDescription>
+                Enter your details below to continue to payment.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+
+          <div className="space-y-4 px-5 sm:px-6 py-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="buyerName">
+                Full Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="buyerName"
+                placeholder="Enter your name"
+                value={buyerName}
+                onChange={(e) => setBuyerName(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="buyerEmail">
+                Email <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="buyerEmail"
+                type="email"
+                placeholder="you@example.com"
+                value={buyerEmail}
+                onChange={(e) => setBuyerEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="flex items-start gap-2 rounded-md bg-indigo-50 px-3 py-2.5 text-xs text-indigo-700">
+              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                Secure payment powered by Razorpay. Your card and UPI details are handled by
+                Razorpay and never stored on our servers.
+              </span>
+            </div>
+          </div>
+
+          <DialogFooter className="px-5 sm:px-6 pb-5 sm:pb-6 flex-col sm:flex-row gap-2 sm:gap-2">
+
+            <Button
+              variant="outline"
+              onClick={() => setIsBuyOpen(false)}
+              disabled={isProcessing}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+
+            <Button
+              onClick={handlePay}
+              disabled={isProcessing}
+              className="bg-indigo-600 hover:bg-indigo-700 gap-2 w-full sm:w-auto"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {isProcessing ? "Processing..." : `Pay ₹${product.price}`}
+            </Button>
+          </DialogFooter>
+
+        </DialogContent>
+      </Dialog>
 
     </div>
   )
