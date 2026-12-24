@@ -26,7 +26,7 @@ function PublicProduct() {
 
   const navigate = useNavigate();
 
-  const slug = useParams<{ slug: string }>();
+  const {slug} = useParams<{ slug: string }>();
 
   const { allPublicPartners, allPublicProducts } = useSelector((state: RootState) => state.public);
 
