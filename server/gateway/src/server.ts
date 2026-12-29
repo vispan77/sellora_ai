@@ -22,7 +22,7 @@ app.use(cors({
 
 
 
-const port = process.env.PORT || 8000; 
+const port = process.env.PORT || 8000;
 
 //home route to check 
 app.get("/", (req, res) => {
@@ -35,6 +35,7 @@ app.get("/api/me", isAuth, getCurrentUser)
 //midleware that transfer the request from the gateway to the perticular microservices
 app.use("/api/auth", proxy(process.env.AUTH_SERVICE_URL as string));
 app.use("/api/product", isAuth, proxyWithHeaders(process.env.PRODUCT_SERVICE_URL as string));
+app.use("/api/order", proxy(process.env.ORDER_SERVICE_URL as string));
 
 
 //middleware for the public routes that does not require authentication

@@ -3,7 +3,7 @@ const partnerRouter = express.Router();
 
 
 //import the controller
-import { getPartner, updatePartnerProfile, getAllPublicPartner } from "../controllers/partnerController.js";
+import { getPartner, updatePartnerProfile, getAllPublicPartner, updatePatnerSales } from "../controllers/partnerController.js";
 
 
 
@@ -12,6 +12,7 @@ import { getPartner, updatePartnerProfile, getAllPublicPartner } from "../contro
 partnerRouter.get("/get", getPartner);
 partnerRouter.patch("/update", updatePartnerProfile);
 partnerRouter.get("/all", getAllPublicPartner);
+partnerRouter.post("/update-sale", updatePatnerSales);
 
 
 //export the authrouter

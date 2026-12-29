@@ -214,6 +214,48 @@ const getAllPublicPartner = async (req: Request, res: Response) => {
     }
 }
 
+const updatePatnerSales = async (req: Request, res: Response) => {
+    try {
+        const { partnerId, amount } = req.body;
+
+        if (!partnerId || amount === undefined || amount === null) {
+            return errorResponse(res, 400, false, "partnerId and amount is required")
+        }
+
+        const partner = await User.findOne({
+            _id: partnerId,
+            role: "partner"
+        });
+
+        if (!partner) {
+            return errorResponse(res, 404, false, "Partner not found")
+        }
+
+        const partnerAmount = Number(amount) * 0.95;
+
+        partner.totalSales = partner.totalSales + 1;
+
+        partner.totalRevenue = partner.totalRevenue + partnerAmount;
+
+        await partner.save();
+
+        await redis.del("public: partners");
+
+        await redis.del(`partner:${partnerId}`);
+
+        const data = {
+            totolSales: partner.totalSales,
+            totalRevenue: partner.totalRevenue
+        }
+
+        return successResponse(res, 200, true, "Partner Sales Updated", data);
+
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to update partner sales ${error}`)
+    }
+}
+
 
 
 
@@ -221,5 +263,6 @@ const getAllPublicPartner = async (req: Request, res: Response) => {
 export {
     getPartner,
     updatePartnerProfile,
-    getAllPublicPartner
+    getAllPublicPartner,
+    updatePatnerSales
 }
