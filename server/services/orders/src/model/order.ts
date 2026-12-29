@@ -108,7 +108,7 @@ const orderSchema = new mongoose.Schema<IOrder>({
     },
 
     paymentStatus: {
-        Type: String,
+        type: String,
         enum: ["pending", "paid", "failed"],
         default: "pending",
         index: true
