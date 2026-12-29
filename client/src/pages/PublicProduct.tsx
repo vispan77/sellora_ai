@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import useGetAllPublicData from '@/hooks/useGetAllPublicData';
 import type { RootState } from '@/redux/store/store';
-import { AlertTriangle, ExternalLink, InfinityIcon, Link2, Lock, ShieldCheck, ShoppingCart, Sparkles, Star } from 'lucide-react';
+import { AlertTriangle, Currency, ExternalLink, InfinityIcon, Link2, Lock, ShieldCheck, ShoppingCart, Sparkles, Star } from 'lucide-react';
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -13,6 +13,8 @@ import type { ProductLinkItem } from '@/components/products/types';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
+import api from '@/utils/api';
 
 function PublicProduct() {
   useGetAllPublicData();
@@ -26,7 +28,7 @@ function PublicProduct() {
 
   const navigate = useNavigate();
 
-  const {slug} = useParams<{ slug: string }>();
+  const { slug } = useParams<{ slug: string }>();
 
   const { allPublicPartners, allPublicProducts } = useSelector((state: RootState) => state.public);
 
@@ -71,17 +73,72 @@ function PublicProduct() {
 
   const typeMeta = PRODUCT_TYPE_META[product.type];
 
-  const handlePay = () => {
-    setIsProcessing(true)
-    try {
-      setPurchasedLinks(product?.links);
+  const handlePay = async () => {
 
-      setIsProcessing(false);
-      setIsBuyOpen(false);
+    if (!buyerName.trim() || !buyerEmail.trim()) {
+      toast("Please enter your name and email");
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+
+      const response = await api.post("/order/create", {
+        productId: product._id,
+        partnerId: product.partnerId,
+        amount: product.price,
+        customerName: buyerName,
+        customerEmail: buyerEmail,
+
+        partnerEmail: creator?.email,
+
+        productTitle: product.title,
+        links: product.links
+      })
+
+      if(!response.data.success){
+        toast("Failed to create order");
+        return;
+      }
+
+      const options = {
+        key: response?.data?.data?.key,
+        amount: response?.data?.data?.amount,
+        currency: "INR",
+        name: "Sellora Ai",
+        description: product.title,
+        order_id: response?.data?.data?.razorpayOrderId,
+
+        prefill: {
+          name: buyerName,
+          email: buyerEmail
+        },
+
+        theme: {
+          color: "#4f46e5"
+        },
+
+        handler: async(response: any) => {
+          console.log("response from razorpay", response);
+        }
+      }
+
+      const rzp = new window.Razorpay(options);
+
+      rzp.open();
     } catch (error) {
       console.log(error);
-      setIsProcessing(false)
     }
+    // 
+    // try {
+    //   setPurchasedLinks(product?.links);
+
+    //   setIsProcessing(false);
+    //   setIsBuyOpen(false);
+    // } catch (error) {
+    //   console.log(error);
+    //   setIsProcessing(false)
+    // }
   }
 
   return (
@@ -212,7 +269,7 @@ function PublicProduct() {
                       {
                         unlocked ? (
                           <Button
-                            // onClick={() => handleDownload(unlocked.url)}
+                          // onClick={() => handleDownload(unlocked.url)}
                           >
                             Download
                           </Button>
@@ -243,7 +300,7 @@ function PublicProduct() {
           <div className="rounded-2xl border bg-white p-5 sm:p-6 text-center">
             <div className="h-16 w-16 mx-auto rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xl font-semibold">
               {/* {creator?.name ? creator.name.charAt(0).toUpperCase() : <User className="h-7 w-7" />} */}
-              {creator?.name && creator.name.charAt(0).toUpperCase() }
+              {creator?.name && creator.name.charAt(0).toUpperCase()}
             </div>
 
             <h3 className="font-semibold text-slate-900 mt-3">
