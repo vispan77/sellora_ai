@@ -98,7 +98,7 @@ function PublicProduct() {
 
       console.log("response from the create order", response)
 
-      if(!response.data.success){
+      if (!response.data.success) {
         toast("Failed to create order");
         return;
       }
@@ -120,8 +120,40 @@ function PublicProduct() {
           color: "#4f46e5"
         },
 
-        handler: async(response: any) => {
+        handler: async (response: any) => {
           console.log("response from razorpay", response);
+
+          try {
+            const verifyResponse = await api.post("/order/verify", {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            });
+
+            if (response?.data?.success) {
+              toast("Payment successful! Download links are now available.");
+
+              //update the partner sales
+              await api.post("auth/partner/update-sale", {
+                partnerId: product.partnerId,
+                amount: product.price
+              });
+
+              await api.patch("/public-product/update-sale", {
+                productId: product._id,
+                amount: product.price
+              });
+
+              setPurchasedLinks(product?.links ?? []);
+              setIsProcessing(false);
+              setIsBuyOpen(false);
+            }
+          } catch (error) {
+            toast("Payment verification failed. Please contact support.");
+            console.log("Payment verification error", error);
+            setIsProcessing(false);
+            setIsBuyOpen(false);
+          }
         }
       }
 
