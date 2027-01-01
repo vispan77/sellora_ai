@@ -96,7 +96,7 @@ function PublicProduct() {
         links: product.links
       })
 
-      if(!response.data.success){
+      if (!response.data.success) {
         toast("Failed to create order");
         return;
       }
@@ -118,8 +118,29 @@ function PublicProduct() {
           color: "#4f46e5"
         },
 
-        handler: async(response: any) => {
+        handler: async (response: any) => {
           console.log("response from razorpay", response);
+
+          try {
+            const verifyResponse = await api.post("/order/verify", { response });
+
+            if (response?.data?.success) {
+              toast("Payment successful! Download links are now available.");
+
+              //update the partner sales
+              await api.post("auth/partner/update-sale", {
+                partnerId: product.partnerId,
+                amount: product.price
+              });
+
+              await api.patch("/public-product/update-sale", {
+                productId: product._id,
+                amount: product.price
+              });
+            }
+          } catch (error) {
+
+          }
         }
       }
 
