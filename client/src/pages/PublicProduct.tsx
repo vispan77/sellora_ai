@@ -163,7 +163,33 @@ function PublicProduct() {
     } catch (error) {
       console.log(error);
     }
-    
+
+  }
+
+  const handleDownload = async (url) => {
+    try {
+      const response = await api.post("/public-products/download", {
+        url: url
+      }, {
+        responseType: 'blob', // Important for downloading files
+      });
+
+      const BlobUrl = window.URL.createObjectURL(response.data);
+
+      const link = document.createElement('a');
+      link.href = BlobUrl;
+      link.download = "product";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(BlobUrl);
+
+
+    } catch (error) {
+      console.error("Download error:", error);
+      toast("Failed to download the resource. Please try again.");
+    }
   }
 
   return (
@@ -294,7 +320,7 @@ function PublicProduct() {
                       {
                         unlocked ? (
                           <Button
-                          // onClick={() => handleDownload(unlocked.url)}
+                            onClick={() => handleDownload(unlocked.url)}
                           >
                             Download
                           </Button>
