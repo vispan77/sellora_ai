@@ -130,7 +130,7 @@ function PublicProduct() {
               razorpay_signature: response.razorpay_signature
             });
 
-            if (response?.data?.success) {
+            if (verifyResponse?.data?.success) {
               toast("Payment successful! Download links are now available.");
 
               //update the partner sales
