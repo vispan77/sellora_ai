@@ -203,7 +203,7 @@ const updateProductSale = async (req: Request, res: Response) => {
 
         const partnerRevenue = amount * 0.95;
 
-        product.totalSales = product.totalSales + amount;
+        product.totalSales = product.totalSales + 1;
         product.totalRevenue = product.totalRevenue + partnerRevenue;
 
         await product.save();
