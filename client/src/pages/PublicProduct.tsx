@@ -139,7 +139,7 @@ function PublicProduct() {
                 amount: product.price
               });
 
-              await api.post("/public-product/update-sale", {
+              await api.post("/public-products/update-sale", {
                 productId: product._id,
                 amount: product.price
               });
