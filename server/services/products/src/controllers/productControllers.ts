@@ -219,11 +219,64 @@ const updateProductSale = async (req: Request, res: Response) => {
     }
 }
 
+const handleDownload = async (req: Request, res: Response) => {
+    try {
+        const { url } = req.body || {};
+
+        if (!url) {
+            return errorResponse(res, 400, false, "Url is required")
+        }
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            return errorResponse(res, 400, false, "Failed to fetch the file")
+        }
+
+        // Set the appropriate headers for file download
+        const contentType = response.headers.get("content-type") || "application/octet-stream";
+
+        // Get the content length from the response headers
+        const contentLength = response.headers.get("content-length") || "0";
+
+        // Set the headers for the response
+        res.setHeader("Content-Type", contentType);
+
+        if (contentLength) {
+            res.setHeader("Content-Length", contentLength);
+        }
+
+        // Set the Content-Disposition header to indicate a file attachment with a default filename
+        res.setHeader("Content-Disposition", `attachment; filename="product"`);
+
+        if (!response.body) {
+            return errorResponse(res, 500, false, "Failed to read the file stream or the file is empty")
+        }
+
+        // Stream the file content to the client
+        for await (const chunk of response.body as any) {
+            res.write(chunk);
+        }
+
+        res.end();
+
+    } catch (error) {
+        console.error("Error in handleDownload:", error);
+
+        if (!res.headersSent) {
+            return errorResponse(res, 500, false, `Failed to download the file ${error}`)
+        }
+
+        res.end();
+    }
+}
+
 export {
     createProduct,
     getAllPartnerProducts,
     updateProduct,
     deleteProduct,
     getAllPublicProducts,
-    updateProductSale
+    updateProductSale,
+    handleDownload
 }
