@@ -139,7 +139,7 @@ function PublicProduct() {
                 amount: product.price
               });
 
-              await api.patch("/public-product/update-sale", {
+              await api.post("/public-product/update-sale", {
                 productId: product._id,
                 amount: product.price
               });
@@ -163,16 +163,7 @@ function PublicProduct() {
     } catch (error) {
       console.log(error);
     }
-    // 
-    // try {
-    //   setPurchasedLinks(product?.links);
-
-    //   setIsProcessing(false);
-    //   setIsBuyOpen(false);
-    // } catch (error) {
-    //   console.log(error);
-    //   setIsProcessing(false)
-    // }
+    
   }
 
   return (
