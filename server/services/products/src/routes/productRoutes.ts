@@ -12,7 +12,7 @@ productRouter.get("/all", getAllPartnerProducts);
 productRouter.patch("/update/:productId", updateProduct);
 productRouter.delete("/delete/:productId", deleteProduct);
 productRouter.get("/all-public", getAllPublicProducts);
-productRouter.patch("/update-sale", updateProductSale);
+productRouter.post("/update-sale", updateProductSale);
 
 
 //expor 
