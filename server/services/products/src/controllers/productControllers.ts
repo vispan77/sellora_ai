@@ -186,10 +186,44 @@ const getAllPublicProducts = async (req: Request, res: Response) => {
     }
 }
 
+
+const updateProductSale = async (req: Request, res: Response) => {
+    try {
+        const { productId, amount } = req.body || {};
+
+        if (!productId || !amount) {
+            return errorResponse(res, 400, false, "ProductId and amount are required")
+        }
+
+        const product = await Product.findById(productId);
+
+        if (!product) {
+            return errorResponse(res, 404, false, "Product not found")
+        }
+
+        const partnerRevenue = amount * 0.95;
+
+        product.totalSales = product.totalSales + amount;
+        product.totalRevenue = product.totalRevenue + partnerRevenue;
+
+        await product.save();
+
+        await redis.del(`products: ${product.partnerId}`);
+
+        await redis.del(`public: products`);
+
+        return successResponse(res, 200, true, "Product sale updated successfully", product);
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to update product sale ${error}`)
+    }
+}
+
 export {
     createProduct,
     getAllPartnerProducts,
     updateProduct,
     deleteProduct,
-    getAllPublicProducts
+    getAllPublicProducts,
+    updateProductSale
 }

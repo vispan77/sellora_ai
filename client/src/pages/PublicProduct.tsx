@@ -96,6 +96,8 @@ function PublicProduct() {
         links: product.links
       })
 
+      console.log("response from the create order", response)
+
       if(!response.data.success){
         toast("Failed to create order");
         return;
