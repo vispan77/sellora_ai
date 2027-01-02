@@ -373,7 +373,7 @@ function DashboardPannel() {
                               px-2
                               py-0.5
                               rounded-full
-                              ${order.paymentStatus === "success"
+                              ${order.paymentStatus === "paid"
                                 ? "bg-green-50 text-green-700"
                                 : order.paymentStatus === "pending"
                                   ? "bg-amber-50 text-amber-700"
