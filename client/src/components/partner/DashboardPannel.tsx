@@ -2,7 +2,7 @@ import type { RootState } from '@/redux/store/store'
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { CalendarDays, ExternalLink, IndianRupee, Package, ShoppingBag } from 'lucide-react';
+import { CalendarDays, Clock, ExternalLink, IndianRupee, Package, ShoppingBag } from 'lucide-react';
 import { CategoryIcon, PRODUCT_TYPE_META } from '../products/ProductMetaType';
 import { Button } from '../ui/button';
 
@@ -379,22 +379,38 @@ function DashboardPannel() {
                       </div>
 
 
-                      {/* Order date */}
-                      <div className="row-start-2 col-start-2 col-span-2 flex items-center gap-1.5 text-xs text-slate-500 whitespace-nowrap sm:w-28 sm:justify-end sm:shrink-0">
+                      {/* Order date & time */}
+                      <div className="row-start-2 col-start-2 col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-col sm:items-end sm:gap-1 text-xs text-slate-500 whitespace-nowrap sm:w-28 sm:shrink-0">
 
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                        <div className="flex items-center gap-1.5">
+                          <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                          <span>
+                            {
+                              new Date(order.createdAt).toLocaleDateString("en-IN",
+                                {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                }
+                              )
+                            }
+                          </span>
+                        </div>
 
-                        <span>
-                          {
-                            new Date(order.createdAt).toLocaleDateString("en-IN",
-                              {
-                                day: "2-digit",
-                                month: "short",
-                                year: "numeric",
-                              }
-                            )
-                          }
-                        </span>
+                        <div className="flex items-center gap-1.5 text-slate-400">
+                          <Clock className="h-3.5 w-3.5 shrink-0" />
+                          <span className="tabular-nums uppercase">
+                            {
+                              new Date(order.createdAt).toLocaleTimeString("en-IN",
+                                {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                }
+                              )
+                            }
+                          </span>
+                        </div>
 
                       </div>
 
