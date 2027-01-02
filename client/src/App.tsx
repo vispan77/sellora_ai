@@ -51,6 +51,21 @@ export interface IUser {
 
 }
 
+export interface IOrder {
+  _id: string;
+  productId: string;
+  partnerId: string;
+  productTitle: string;
+  productPrice: number;
+  customerName: string;
+  customerEmail: string;
+  partnerEmail: string;
+  paymentStatus: "pending" | "paid" | "failed";
+  partnerAmount: number;
+  adminAmount: number;
+  createdAt: Date;
+}
+
 export interface IAdmin {
   name: string,
   email: string
