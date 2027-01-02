@@ -3,6 +3,7 @@ import { errorResponse, successResponse } from "../../../../shared/src/utils/hel
 import razorpay from "../config/razorpay";
 import Order from "../model/order.js";
 import { createHmac } from "crypto";
+import redis from "../../../../shared/src/redis/redis.js"
 
 
 const createOrder = async (req: Request, res: Response) => {
@@ -90,7 +91,30 @@ const verifyPayment = async (req: Request, res: Response) => {
     }
 }
 
+const getAllOrders = async (req: Request, res: Response) => {
+    try {
+
+        const cachedOrders = await redis.get("orders:all");
+
+        if (cachedOrders) {
+            const orders = JSON.parse(cachedOrders);
+            return successResponse(res, 200, true, "Orders fetched successfully from redis", orders);
+        }
+
+        const orders = await Order.find().
+            select("_id productId partnerId productTitle productPrice customerName customerEmail partnerEmail paymentStatus partnerAmount adminAmount createdAt").sort({ createdAt: -1 });
+
+        await redis.set("orders:all", JSON.stringify(orders), "EX", 1 * 60 * 60);
+
+        return successResponse(res, 200, true, "Orders fetched successfully from mongoDb", orders);
+
+    } catch (error) {
+        return errorResponse(res, 500, false, `Failed to fetch orders ${error}`)
+    }
+}
+
 export {
     createOrder,
-    verifyPayment
+    verifyPayment,
+    getAllOrders
 }
