@@ -1,15 +1,17 @@
-import type { IUser } from "@/App";
+import type { IOrder, IUser } from "@/App";
 import type { Product } from "@/components/products/types";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 interface publicState {
     allPublicPartners: IUser[];
     allPublicProducts: Product[];
+    allOrders: IOrder[];
 }
 
 const initialState: publicState = {
     allPublicPartners: [],
-    allPublicProducts: []
+    allPublicProducts: [],
+    allOrders: []
 }
 
 
@@ -24,10 +26,14 @@ const publicSlice = createSlice({
 
         setAllPublicProducts: (state, action: PayloadAction<Product[]>) => {
             state.allPublicProducts = action.payload;
+        },
+
+        setAllOrdersData: (state, action: PayloadAction<IOrder[]>) => {
+            state.allOrders = action.payload;
         }
     }
 })
 
-export const { setAllPublicPartners, setAllPublicProducts } = publicSlice.actions;
+export const { setAllPublicPartners, setAllPublicProducts, setAllOrdersData } = publicSlice.actions;
 
 export default publicSlice.reducer;
