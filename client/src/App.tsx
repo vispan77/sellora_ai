@@ -64,6 +64,7 @@ export interface IOrder {
   partnerAmount: number;
   adminAmount: number;
   createdAt: Date;
+  updatesAt: Date;
 }
 
 export interface IAdmin {

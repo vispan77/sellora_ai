@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import api from '../utils/api';
 import type { AppDispatch } from '@/redux/store/store';
 import { useDispatch } from 'react-redux';
-import { setAllPublicPartners, setAllPublicProducts } from '@/redux/slice/publicSlice';
+import { setAllOrdersData, setAllPublicPartners, setAllPublicProducts } from '@/redux/slice/publicSlice';
 
 
 function useGetAllPublicData() {
@@ -40,9 +40,26 @@ function useGetAllPublicData() {
         }
     }
 
+    const getAllOrdersData = async () => {
+        try{
+            const response = await api.get("/order/all");
+
+            if(response?.data?.success){
+                const orders = response?.data?.data;
+                dispatch(setAllOrdersData(orders ?? []))
+            }
+
+            console.log("response from the orders endpoint:", response?.data);
+        }catch(error){
+            console.log("Error fetching orders data:", error);
+            dispatch(setAllOrdersData([]))
+        }
+    }
+
     useEffect(() => {
         getAllPublicPartners();
         getAllPublicProducts();
+        getAllOrdersData();
     }, [])
 
 
