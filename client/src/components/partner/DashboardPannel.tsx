@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { CalendarDays, ExternalLink, IndianRupee, Package, ShoppingBag } from 'lucide-react';
-import { CategoryIcon, CategoryIcon, PRODUCT_TYPE_META } from '../products/ProductMetaType';
+import { CategoryIcon, PRODUCT_TYPE_META } from '../products/ProductMetaType';
 import { Button } from '../ui/button';
 
 
@@ -196,7 +196,7 @@ function DashboardPannel() {
 
               ) : (
 
-                <div className="divide-y">
+                <div className="space-y-3">
 
                   {
                     partnerProducts.slice(0, 5).map((product) => {
@@ -207,90 +207,84 @@ function DashboardPannel() {
 
                         <div
                           key={product._id}
-                          className="flex items-center gap-3 sm:gap-4 py-4 bg-slate-50 px-2 rounded-2xl"
+                          className="grid grid-cols-[auto_1fr_auto] sm:flex sm:items-center gap-x-3 gap-y-2 sm:gap-4 p-3 sm:p-4 bg-slate-50 border border-slate-100 rounded-xl"
                         >
 
-                          {/* Product */}
+                          {/* Icon */}
 
-                          <CategoryIcon
-                            type={product.type}
-                            size="sm"
-                          />
+                          <div className="row-start-1 col-start-1 self-center shrink-0">
+                            <CategoryIcon
+                              type={product.type}
+                              size="sm"
+                            />
+                          </div>
 
 
-                          <div className="flex-1 min-w-0">
+                          {/* Product info */}
+
+                          <div className="row-start-1 col-start-2 min-w-0 sm:flex-1 self-center">
 
                             <p className="font-medium text-sm sm:text-base text-slate-900 truncate">
                               {product.title}
                             </p>
 
-                            <p className="text-xs text-slate-400 mt-0.5">
+                            <p className="text-xs text-slate-500 mt-0.5 truncate">
                               {meta?.label ?? product.type}
                             </p>
 
                           </div>
 
 
-                          {/* Desktop stats */}
+                          {/* Action */}
 
-                          <div className="hidden md:flex items-center gap-8 text-sm">
+                          <div className="row-start-1 col-start-3 self-center shrink-0 sm:order-last">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="shrink-0"
+                            >
 
-                            <div>
+                              <a
+                                href={`/product/${product.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`View ${product.title}`}
+                                className="flex items-center justify-center w-full h-full"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+
+                            </Button>
+                          </div>
+
+
+                          {/* Stats (stacked under title on mobile, right-aligned columns on tablet/desktop) */}
+
+                          <div className="row-start-2 col-start-2 col-span-2 flex flex-wrap items-center gap-x-5 gap-y-1 sm:flex-nowrap sm:gap-6 md:gap-8 sm:shrink-0">
+
+                            <div className="flex items-center gap-1.5 sm:block sm:w-16 sm:text-right">
 
                               <p className="text-xs text-slate-400">
                                 Sales
                               </p>
 
-                              <p className="font-medium text-slate-700">
+                              <p className="text-xs sm:text-sm font-medium text-slate-700 tabular-nums">
                                 {product.totalSales ?? 0}
                               </p>
                             </div>
 
 
-                            <div>
+                            <div className="flex items-center gap-1.5 sm:block sm:w-28 sm:text-right">
                               <p className="text-xs text-slate-400">
                                 Revenue
                               </p>
 
-                              <p className="font-medium text-slate-700">
-                                ₹
-                                {(product.totalRevenue ?? 0).toFixed(2)}
+                              <p className="text-xs sm:text-sm font-medium text-slate-700 tabular-nums">
+                                ₹{(product.totalRevenue ?? 0).toFixed(2)}
                               </p>
                             </div>
 
                           </div>
-
-
-                          {/* Mobile stats */}
-
-                          <div className="hidden sm:block md:hidden text-right">
-
-                            <p className="text-xs text-slate-400">
-                              Sales
-                            </p>
-
-                            <p className="text-sm font-medium text-slate-700">
-                              {product.totalSales ?? 0}
-                            </p>
-
-                          </div>
-
-
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="shrink-0"
-                          >
-
-                            <a
-                              href={`/product/${product.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <ExternalLink className="h-4 w-4" />
-                            </a>
-
-                          </Button>
 
                         </div>
 
@@ -323,86 +317,84 @@ function DashboardPannel() {
 
             ) : (
 
-              <div className="divide-y">
+              <div className="space-y-3">
 
                 {
                   partnerOrders.slice(0, 5).map((order) => (
 
                     <div
                       key={order._id}
-                      // className="py-4"
-                      className="flex items-center gap-3 sm:gap-4 py-4 bg-slate-50 px-2 rounded-2xl"
+                      className="grid grid-cols-[auto_1fr_auto] sm:flex sm:items-center gap-x-3 gap-y-2 sm:gap-4 p-3 sm:p-4 bg-slate-50 border border-slate-100 rounded-xl"
                     >
 
-                      <div className="flex items-center gap-3">
-
-                        {/* Icon */}
-                        <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                          <ShoppingBag className="h-4 w-4" />
-                        </div>
+                      {/* Icon */}
+                      <div className="row-start-1 col-start-1 self-center h-9 w-9 shrink-0 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <ShoppingBag className="h-4 w-4" />
+                      </div>
 
 
-                        {/* Order info */}
-                        <div className="flex-1 min-w-0">
+                      {/* Order info */}
+                      <div className="row-start-1 col-start-2 min-w-0 sm:flex-1 self-center">
 
-                          <p className="font-medium text-sm sm:text-base text-slate-900 truncate">
-                            {order.productTitle}
-                          </p>
+                        <p className="font-medium text-sm sm:text-base text-slate-900 truncate">
+                          {order.productTitle}
+                        </p>
 
-                          <p className="text-xs text-slate-400 mt-0.5 truncate">
-                            Customer: {order.customerName}
-                          </p>
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">
+                          Customer: {order.customerName}
+                        </p>
 
-                        </div>
+                      </div>
 
 
-                        {/* Amount */}
-                        <div className="text-right shrink-0">
+                      {/* Amount & status */}
+                      <div className="row-start-1 col-start-3 self-center text-right shrink-0 sm:order-last sm:w-28">
 
-                          <p className="font-semibold text-sm text-slate-900">
-                            ₹{order.partnerAmount.toFixed(2)}
-                          </p>
+                        <p className="font-semibold text-sm text-slate-900 tabular-nums">
+                          ₹{order.partnerAmount.toFixed(2)}
+                        </p>
 
-                          <span
-                            className={`
-                              inline-flex
-                              items-center
-                              text-[11px]
-                              font-medium
-                              mt-1
-                              px-2
-                              py-0.5
-                              rounded-full
-                              ${order.paymentStatus === "paid"
-                                ? "bg-green-50 text-green-700"
-                                : order.paymentStatus === "pending"
-                                  ? "bg-amber-50 text-amber-700"
-                                  : "bg-red-50 text-red-700"
-                              }
-                            `}
-                          >
-                            {order.paymentStatus}
-                          </span>
-
-                        </div>
+                        <span
+                          className={`
+                            inline-flex
+                            items-center
+                            text-[11px]
+                            font-medium
+                            mt-1
+                            px-2
+                            py-0.5
+                            rounded-full
+                            capitalize
+                            ${order.paymentStatus === "paid"
+                              ? "bg-green-50 text-green-700"
+                              : order.paymentStatus === "pending"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-red-50 text-red-700"
+                            }
+                          `}
+                        >
+                          {order.paymentStatus}
+                        </span>
 
                       </div>
 
 
                       {/* Order date */}
-                      <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 ml-12 sm:ml-14">
+                      <div className="row-start-2 col-start-2 col-span-2 flex items-center gap-1.5 text-xs text-slate-500 whitespace-nowrap sm:w-28 sm:justify-end sm:shrink-0">
 
-                        <CalendarDays className="h-3.5 w-3.5" />
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0" />
 
-                        {
-                          new Date(order.createdAt).toLocaleDateString("en-IN",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            }
-                          )
-                        }
+                        <span>
+                          {
+                            new Date(order.createdAt).toLocaleDateString("en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              }
+                            )
+                          }
+                        </span>
 
                       </div>
 
